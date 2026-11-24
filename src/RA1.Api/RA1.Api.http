@@ -1,0 +1,7 @@
+@RA1.Api_HostAddress = http://localhost:5078
+
+### Fase 0: la API arranca y lee la configuración
+GET {{RA1.Api_HostAddress}}/api/salud
+Accept: application/json
+
+###

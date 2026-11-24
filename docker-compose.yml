@@ -1,0 +1,24 @@
+# Fase 0: solo MySQL para desarrollo.  Arrancar con:  docker compose up -d
+# En la fase 8 (opcional) se añade aquí el servicio "api".
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: ra1-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ra1
+      MYSQL_USER: ra1
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ra1_dev}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ra1-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ra1-mysql-data:
