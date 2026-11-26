@@ -22,7 +22,13 @@ public class ImportacionOptions
     public const string Seccion = "Importacion";
 
     [Required]
-    public string RutaCsv { get; set; } = "data/vgsales_2016.csv";
+    public string RutaCsv { get; set; } = "data/PS4_GamesSales.csv";
+
+    /// <summary>
+    /// Página de códigos del CSV. PS4_GamesSales.csv está en Mac Roman (10000), no en UTF-8,
+    /// y sus líneas terminan en '\r'. Antes de usarla: Encoding.RegisterProvider(CodePagesEncodingProvider.Instance).
+    /// </summary>
+    public int CodigoPaginaCsv { get; set; } = 10000;
 
     [Range(100, 10000)]
     public int TamanoLote { get; set; } = 1000;

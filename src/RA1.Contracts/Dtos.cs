@@ -8,10 +8,10 @@ public record RegistroRequest(string NombreUsuario, string Password);
 
 public record TokenResponse(string Token, DateTime Expira, string NombreUsuario, string Rol);
 
+/// <summary>Un juego de PS4_GamesSales.csv. Ventas en millones de unidades.</summary>
 public record VideojuegoDto(
     int Id,
     string Nombre,
-    string Plataforma,
     int? Anio,
     string? Genero,
     string? Editora,
@@ -19,13 +19,7 @@ public record VideojuegoDto(
     decimal VentasEU,
     decimal VentasJP,
     decimal VentasOtras,
-    decimal VentasGlobales,
-    int? NotaCritica,
-    int? NumCriticas,
-    decimal? NotaUsuarios,
-    int? NumUsuarios,
-    string? Desarrollador,
-    string? Rating);
+    decimal VentasGlobales);
 
 public record PaginaDto<T>(IReadOnlyList<T> Elementos, int Pagina, int Tamano, int Total, int TotalPaginas);
 

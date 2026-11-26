@@ -1,6 +1,6 @@
 # videogames_PIA · Proyecto final RA1
 
-Aplicación .NET 10 sobre el dataset de Kaggle [Video Games Sales](https://www.kaggle.com/datasets/sidtwr/videogames-sales-dataset): API REST con JWT, dos persistencias intercambiables (DataSet en memoria y EF Core + MySQL), consultas en lenguaje natural con MCP (reglas → LLM local) y tres clientes (consola, WPF y .NET MAUI).
+Aplicación .NET 10 sobre el dataset de Kaggle [Video Games Sales](https://www.kaggle.com/datasets/sidtwr/videogames-sales-dataset) (fichero `PS4_GamesSales.csv`: 1.034 juegos de PS4, 2013–2018): API REST con JWT, dos persistencias intercambiables (DataSet en memoria y EF Core + MySQL), consultas en lenguaje natural con MCP (reglas → LLM local) y tres clientes (consola, WPF y .NET MAUI).
 
 ## Estructura
 
@@ -20,7 +20,7 @@ Aplicación .NET 10 sobre el dataset de Kaggle [Video Games Sales](https://www.k
 
 1. **MySQL:** `docker compose up -d` (MySQL 8.4 en el puerto 3306; usuario `ra1`, contraseña `ra1_dev`).
 2. **LLM local:** en LM Studio, cargar un modelo de 7–9B con *tool calling* y arrancar el servidor (`lms server start`, puerto 1234).
-3. **Dataset:** descargar `Video_Games_Sales_as_at_22_Dec_2016.csv` de Kaggle y guardarlo como `data/vgsales_2016.csv`.
+3. **Dataset:** ya está en el repositorio, `data/PS4_GamesSales.csv` (codificación Mac Roman, página de códigos 10000, y fin de línea `\r`).
 4. **Clave JWT** (no va en GitHub), desde la carpeta `src/RA1.Api`:
    `dotnet user-secrets init` y después `dotnet user-secrets set "Jwt:Clave" "<una clave de 32+ caracteres>"`
 5. Ejecutar `RA1.Api` y comprobar `GET http://localhost:5078/api/salud` (está en `RA1.Api.http`).
@@ -31,7 +31,7 @@ Aplicación .NET 10 sobre el dataset de Kaggle [Video Games Sales](https://www.k
 | --- | --- |
 | `ConnectionStrings:MySql` | Cadena de conexión de EF Core |
 | `Persistencia:Modo` | `Memoria` (DataSet) o `MySql` (EF Core): persistencia inicial |
-| `Importacion` | Ruta del CSV y tamaño de lote |
+| `Importacion` | Ruta del CSV, tamaño de lote y codificación (10000, Mac Roman) |
 | `Jwt` | Emisor, audiencia, clave (en user-secrets) y minutos de validez |
 | `Mcp:Enrutador` | `Reglas`, `Llm` o `Hibrido` (reglas primero y LLM si ninguna casa) |
 | `Llm` | URL del servidor de LM Studio y modelo |
