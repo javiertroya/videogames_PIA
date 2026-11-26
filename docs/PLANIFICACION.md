@@ -1,6 +1,6 @@
 # Planificación Proyecto Final RA1
 
-Actualizado: 26/11/2026
+Actualizado: 26/11/2026 (dataset PS4, flujo Git y tareas con prompts)
 
 ## Resumen y decisiones cerradas
 
@@ -286,6 +286,148 @@ Cada persona es dueña de una capa completa y de los bloques de la rúbrica que 
 - [x] Nombres asignados: A = Javier Morales, B = Javier Troya, C = Eduardo Ortiz
 - [ ] Dar acceso de escritura al repositorio a los otros dos (GitHub → Settings → Collaborators)
 - [ ] Confirmar con el profesor cómo se entrega un trabajo en grupo (nombres de ficheros y si cada uno entrega)
+
+## Flujo de trabajo con Git
+
+Una rama corta por tarea, nunca una rama fija por persona: así cada cambio llega a `main` en días y los demás pueden usarlo enseguida. `main` está protegida y solo recibe cambios por pull request revisado.
+
+**Nombres de rama:** inicial de la persona + tarea, en minúsculas y con guiones: `a/repositorio-ef`, `b/jwt-auth`, `c/wpf-login`. Las ramas de cada persona están en el apartado siguiente.
+
+**Ciclo de cada tarea:**
+
+1. Partir de `main` actualizada: `git checkout main` y `git pull`.
+2. Crear la rama: `git checkout -b b/jwt-auth`.
+3. Trabajar en pasos pequeños. Al acabar cada paso: compilar (Ctrl+Mayús+B), probar y hacer commit con un mensaje que diga qué cambia (`Añade TokenService con HMAC-SHA256`).
+4. Subir la rama: `git push -u origin b/jwt-auth` la primera vez, `git push` las siguientes.
+5. Si la tarea dura más de un día, traer lo nuevo de `main` antes de seguir: `git fetch origin` y `git merge origin/main`.
+6. En GitHub, abrir un pull request de la rama hacia `main` y explicar en dos líneas qué hace y cómo probarlo.
+7. Otra persona lo revisa: que compile, que haga lo que dice y que no toque código de otra capa sin avisar. Si hay cambios que pedir, se comentan en el PR y se suben a la misma rama.
+8. Con la aprobación se hace *Merge* y se borra la rama (GitHub ofrece el botón). La siguiente tarea vuelve al paso 1.
+
+**Reglas:**
+- Nadie hace push directo a `main`. En GitHub: *Settings → Branches → Add branch ruleset* para `main` con *Require a pull request before merging* y 1 aprobación.
+- Cambios en `RA1.Domain` o `RA1.Contracts` (el contrato entre capas): se avisa a los otros dos antes de abrir el PR.
+- Nunca se suben `bin/`, `obj/`, `.vs/`, la clave JWT ni contraseñas: el `.gitignore` ya los excluye y los secretos van en *user secrets*.
+- Si al hacer merge salen conflictos en un fichero de otra persona, se resuelven con esa persona, no a ciegas.
+
+## Tareas paso a paso con prompts para la IA
+
+Cada tarea está partida en pasos pequeños; cada paso es un commit y trae un prompt listo para pegar en un asistente de IA. Los pasos sin prompt son comandos o comprobaciones que se hacen a mano.
+
+**Cómo usar los prompts:**
+
+1. Al abrir una conversación nueva con la IA, pega primero el **prompt de contexto** de abajo.
+2. Pega el prompt del paso y, debajo, el contenido de los ficheros que el prompt menciona (la IA no ve vuestro repositorio).
+3. Revisa lo que devuelve antes de copiarlo: compila, pruébalo y entiéndelo. En el vídeo cada uno explica su código, y el profesor puede preguntar por cualquier línea.
+4. Si da un error, pégale el mensaje exacto de Visual Studio en la misma conversación.
+
+Antes de empezar, confirmad con el profesor las normas del curso sobre el uso de IA en este proyecto.
+
+**Prompt de contexto (pegar siempre primero):**
+
+```text
+Trabajo en un proyecto de clase en C# con .NET 10 y Visual Studio. Solución RA1.sln con estos proyectos:
+- RA1.Domain: entidades Videojuego (Id, Nombre, Anio?, Genero?, Editora?, VentasNA, VentasEU, VentasJP, VentasOtras, VentasGlobales; ventas decimal en millones) y Usuario (Id, NombreUsuario, PasswordHash, Rol, FechaAlta); interfaces IVideojuegoRepositorio e IUsuarioRepositorio; record PaginaResultado<T>.
+- RA1.Contracts: DTOs compartidos (VideojuegoDto, LoginRequest, RegistroRequest, TokenResponse, PaginaDto<T>, DestinoImportacion, ImportacionResultado, ConfiguracionDto, ConsultaRequest, ConsultaResponse).
+- RA1.Infrastructure: persistencia (EF Core 9 + Pomelo MySQL y DataSet en memoria guardado en XML), importador CSV y clases Options (PersistenciaOptions, ImportacionOptions, JwtOptions, McpOptions, LlmOptions).
+- RA1.Api: ASP.NET Core Web API con controladores, JWT y cliente MCP.
+- RA1.McpServer: servidor MCP por stdio (SDK ModelContextProtocol).
+- RA1.ClientCore: ApiClient compartido por los clientes. RA1.ConsoleApp, RA1.Wpf (MVVM con CommunityToolkit.Mvvm y AvalonDock) y RA1.Maui.
+Datos: data/PS4_GamesSales.csv, codificación Mac Roman (página 10000), fin de línea \r, columnas Game, Year, Genre, Publisher, North America, Europe, Japan, Rest of World, Global.
+Normas: todo asíncrono con async/await y CancellationToken; nada de .Result ni .Wait(); configuración con el patrón Options; nombres y comentarios en español. Dame código completo de cada fichero y dime en qué ruta va.
+```
+
+### A · Javier Morales · Datos y persistencia
+
+**Rama `a/repositorio-ef`**
+
+1. **Paquetes.** Sin prompt. En RA1.Infrastructure: `Pomelo.EntityFrameworkCore.MySql` 9.0.0 y `Microsoft.EntityFrameworkCore` 9.0.x. En RA1.Api: `Microsoft.EntityFrameworkCore.Design` 9.0.x. Todos los de EF Core en la misma 9.0.x.
+2. **AppDbContext.** Prompt: «Crea RA1.Infrastructure/Datos/AppDbContext.cs, un DbContext de EF Core 9 con DbSet<Videojuego> y DbSet<Usuario>. Configura con Fluent API en OnModelCreating: Nombre requerido de 200, Genero 30, Editora 100, ventas decimal(8,2), NombreUsuario único de 50 y Rol de 20. Te pego Videojuego.cs y Usuario.cs.»
+3. **Registro y migración.** Prompt: «Crea en RA1.Infrastructure un método de extensión AddPersistencia(this IServiceCollection services, IConfiguration config) que registre AppDbContext con Pomelo usando la cadena ConnectionStrings:MySql y MySqlServerVersion 8.4. Dime cómo llamarlo desde Program.cs de RA1.Api y los comandos dotnet ef para crear la migración Inicial y aplicarla.» Después, crear la migración y comprobar en MySQL que existen las tablas.
+4. **Repositorios EF.** Prompt: «Implementa EfVideojuegoRepositorio : IVideojuegoRepositorio con AppDbContext. ListarAsync pagina con Skip/Take y filtra el texto en Nombre, Genero o Editora; las lecturas usan AsNoTracking; InsertarLoteAsync hace AddRange y SaveChangesAsync; Consultar() devuelve un IQueryable con AsNoTracking. Implementa también EfUsuarioRepositorio : IUsuarioRepositorio. Te pego las dos interfaces y PaginaResultado.»
+
+**Rama `a/repositorio-dataset`**
+
+5. **Almacén DataSet.** Prompt: «Crea RA1.Infrastructure/Memoria/AlmacenDataSet.cs, pensado como singleton: un DataSet con las DataTable Videojuegos y Usuarios, con las mismas columnas que las entidades e Id autoincremental. Métodos CargarAsync y GuardarAsync que usen ReadXml y WriteXml con XmlWriteMode.WriteSchema en la ruta de PersistenciaOptions.RutaXmlMemoria; al guardar, escribe en un fichero temporal y renómbralo al terminar. Protege las escrituras con un SemaphoreSlim.»
+6. **Repositorios DataSet.** Prompt: «Implementa DataSetVideojuegoRepositorio : IVideojuegoRepositorio y DataSetUsuarioRepositorio : IUsuarioRepositorio sobre AlmacenDataSet, usando LINQ to DataSet (AsEnumerable, Field<T>) y proyectando las DataRow a las entidades. Cada operación que modifica datos llama a GuardarAsync. Consultar() devuelve las filas proyectadas con AsQueryable().»
+7. **Selección por configuración (Open/Closed).** Prompt: «Amplía AddPersistencia para registrar las dos implementaciones de IVideojuegoRepositorio como servicios con clave ("MySql" y "Memoria") con AddKeyedScoped, y además un IVideojuegoRepositorio sin clave que devuelva la implementación indicada en PersistenciaOptions.Modo. Haz lo mismo con IUsuarioRepositorio.»
+8. **Prueba.** Sin prompt. Con un proyecto de consola temporal o tests, crear, leer, editar y borrar un juego en los dos modos cambiando solo `Persistencia:Modo`.
+
+**Rama `a/importacion-csv`**
+
+9. **Lector del CSV.** Prompt: «Con CsvHelper, crea en RA1.Infrastructure/Importacion un LectorCsvVideojuegos con un ClassMap que mapee Game, Year, Genre, Publisher, North America, Europe, Japan, Rest of World y Global a Videojuego. El fichero está en Mac Roman: registra CodePagesEncodingProvider y lee con Encoding.GetEncoding(ImportacionOptions.CodigoPaginaCsv). Las líneas terminan en \r. Convierte "N/A" y vacíos en null, recorta los textos incluido el espacio duro U+00A0, y descarta filas sin nombre. Devuelve la lista de juegos y el número de filas descartadas, todo asíncrono.»
+10. **Servicio de importación.** Prompt: «Crea ServicioImportacion con ImportarAsync(DestinoImportacion destino, CancellationToken ct), que lee el CSV con LectorCsvVideojuegos, pide el repositorio del destino con [FromKeyedServices] o IServiceProvider.GetRequiredKeyedService, inserta en lotes de ImportacionOptions.TamanoLote y devuelve ImportacionResultado con insertadas, descartadas y duración. Añade MigrarMemoriaAMySqlAsync, que copia todos los juegos del repositorio "Memoria" al "MySql".»
+
+**Rama `a/consola`** (cuando exista `RA1.ClientCore`)
+
+11. **Menú de consola.** Prompt: «Escribe Program.cs de RA1.ConsoleApp con un menú: 1 iniciar sesión (contraseña oculta), 2 importar a Memoria o MySQL, 3 listar con paginación, 4 alta, 5 editar, 6 borrar, 7 preguntar al chat MCP, 0 salir. Usa IApiClient de RA1.ClientCore, todo con async/await, y muestra los errores de la API sin cerrar el programa. Te pego IApiClient.»
+
+**Rama `a/docker`** (opcional, al final)
+
+12. **Dockerfile.** Prompt: «Escribe un Dockerfile multietapa para RA1.Api (.NET 10: sdk para compilar, aspnet para ejecutar) que publique también RA1.McpServer dentro de la misma imagen, porque la API lo lanza como proceso hijo por stdio. Indica qué valor debe tener Mcp:RutaServidor dentro del contenedor.»
+13. **docker-compose.** Prompt: «Amplía este docker-compose.yml con un servicio api que dependa de mysql con condition: service_healthy, publique el puerto 8080 como 5080 y reciba por variables de entorno ConnectionStrings__MySql, Jwt__Clave y Llm__BaseUrl=http://host.docker.internal:1234/v1. Te pego el docker-compose actual.»
+
+### B · Javier Troya · API, seguridad y MCP
+
+**Rama `b/api-base`**
+
+1. **Repositorio falso.** Prompt: «Crea en RA1.Api/Desarrollo un RepositorioFalsoVideojuegos : IVideojuegoRepositorio en memoria con 20 juegos de PS4 inventados, para poder probar la API antes de que exista la persistencia real. Te pego IVideojuegoRepositorio y Videojuego.»
+2. **Errores y documentación.** Prompt: «Configura en Program.cs de RA1.Api: AddProblemDetails, un manejador global de excepciones que devuelva ProblemDetails, y OpenAPI con Scalar (o Swagger) con esquema de seguridad Bearer para probar con token. Te pego Program.cs.»
+
+**Rama `b/jwt-auth`**
+
+3. **TokenService.** Prompt: «Crea RA1.Api/Seguridad/TokenService.cs que genere un JWT firmado con HMAC-SHA256 con los claims sub, name y role, usando IOptions<JwtOptions> (Emisor, Audiencia, Clave, MinutosValidez). Devuelve TokenResponse. Registra JwtOptions con Bind, ValidateDataAnnotations y ValidateOnStart. Te pego JwtOptions y TokenResponse.»
+4. **Autenticación.** Prompt: «Configura AddAuthentication con JwtBearer validando emisor, audiencia, firma y caducidad con los valores de JwtOptions, y AddAuthorization con una política "Admin". Dime cómo guardar Jwt:Clave en user-secrets.»
+5. **AuthController.** Prompt: «Crea AuthController con POST api/auth/login y POST api/auth/registro usando IUsuarioRepositorio, PasswordHasher<Usuario> y TokenService. Login devuelve 401 si las credenciales no son válidas; registro devuelve 409 si el usuario existe. Añade al arranque la siembra de un usuario admin con rol Admin si no existe.»
+
+**Rama `b/crud-videojuegos`**
+
+6. **Mapeo.** Prompt: «Crea métodos de extensión ADto() y AEntidad() entre Videojuego y VideojuegoDto, y de PaginaResultado<Videojuego> a PaginaDto<VideojuegoDto>.»
+7. **VideojuegosController.** Prompt: «Crea VideojuegosController con [Authorize]: GET api/videojuegos?pagina&tamano&texto paginado, GET {id}, POST, PUT {id} y DELETE {id}, usando IVideojuegoRepositorio y los DTOs. Respuestas 200, 201 con CreatedAtAction, 204, 400 y 404 correctas, y CancellationToken en todas las acciones.»
+8. **Importación y configuración.** Prompt: «Crea ImportacionController: POST api/importacion?destino=Memoria|MySql y POST api/importacion/migrar, solo para rol Admin, que llaman a ServicioImportacion; y GET api/configuracion para cualquier usuario autenticado, que devuelve ConfiguracionDto con el modo de persistencia y el enrutador activos.»
+9. **Pruebas .http.** Prompt: «Amplía RA1.Api.http con peticiones de login que guarden el token en una variable y lo usen en todas las demás: CRUD completo, importación, configuración y consulta MCP. Te pego el fichero actual.»
+
+**Rama `b/mcp-servidor`**
+
+10. **Host stdio.** Sin prompt previo: instalar `ModelContextProtocol` en RA1.McpServer. Prompt: «Escribe Program.cs de RA1.McpServer con Host.CreateApplicationBuilder, AddMcpServer().WithStdioServerTransport().WithToolsFromAssembly(), logs solo a stderr, lectura de appsettings y registro de AddPersistencia de RA1.Infrastructure para resolver IVideojuegoRepositorio según Persistencia:Modo. En modo Memoria, el XML se recarga antes de cada consulta.»
+11. **Herramientas.** Prompt: «Crea HerramientasVideojuegos con [McpServerToolType] y cinco métodos [McpServerTool] con [Description] en español, todos con LINQ sobre IVideojuegoRepositorio.Consultar(): contar_juegos(genero?, editora?, anio?), top_juegos(n, region Global/NA/EU/JP/Otras, genero?, anio?), estadisticas_por(agrupar_por Genero/Editora/Anio, medida Ventas/Cantidad), buscar_por_nombre(texto) y detalle_juego(nombre). Devuelven texto o JSON corto.»
+
+**Rama `b/mcp-cliente`**
+
+12. **Cliente MCP.** Prompt: «Crea en RA1.Api un servicio singleton ClienteMcp que arranque RA1.McpServer como proceso hijo con StdioClientTransport usando McpOptions.RutaServidor, mantenga la sesión abierta, liste las herramientas y tenga un método LlamarHerramientaAsync(nombre, argumentos). Debe cerrarse limpio al parar la API.»
+13. **Enrutador de reglas.** Prompt: «Crea la interfaz IEnrutadorConsultas con Task<ConsultaResponse> ResolverAsync(string pregunta, CancellationToken ct) y una implementación EnrutadorReglas que lea reglas.json (expresión regular → herramienta + parámetros por grupos), normalice la pregunta (minúsculas, sin tildes), llame a la herramienta por ClienteMcp y formatee la respuesta. Devuelve null si ninguna regla casa. Incluye un reglas.json con ocho reglas para las preguntas típicas.»
+14. **Enrutador LLM.** Prompt: «Crea EnrutadorLlm : IEnrutadorConsultas que use IChatClient de Microsoft.Extensions.AI con el cliente OpenAI apuntando a LlmOptions.BaseUrl (LM Studio, http://localhost:1234/v1) y LlmOptions.Modelo, con UseFunctionInvocation y las herramientas del servidor MCP como funciones. Prompt de sistema corto en español. Timeout de LlmOptions.TimeoutSegundos. Devuelve ConsultaResponse con Ruta = "LLM".»
+15. **Híbrido y controlador.** Prompt: «Crea EnrutadorHibrido, que prueba primero EnrutadorReglas y si devuelve null usa EnrutadorLlm, y registra en DI el IEnrutadorConsultas que indique McpOptions.Enrutador (Reglas, Llm o Hibrido). Crea McpController con [Authorize] y POST api/mcp/consulta que recibe ConsultaRequest y devuelve ConsultaResponse.»
+
+### C · Eduardo Ortiz · Clientes
+
+**Rama `c/clientcore`**
+
+1. **ApiClient.** Prompt: «En RA1.ClientCore crea la interfaz IApiClient y su implementación ApiClient con HttpClient tipado: LoginAsync, RegistroAsync, ListarAsync(pagina, tamano, texto), ObtenerAsync, CrearAsync, ActualizarAsync, EliminarAsync, ImportarAsync(destino), MigrarAsync, ObtenerConfiguracionAsync y ConsultarAsync(pregunta). Usa System.Net.Http.Json y los DTOs de RA1.Contracts. Crea también un AlmacenToken y un DelegatingHandler que añada Authorization: Bearer. Te pego Dtos.cs.»
+2. **Cliente simulado.** Prompt: «Crea ApiClientSimulado : IApiClient con 30 juegos fijos en memoria y retardos de 300 ms, para desarrollar las pantallas sin la API real.»
+
+**Rama `c/wpf-base`**
+
+3. **Base WPF.** Sin prompt previo: instalar `CommunityToolkit.Mvvm` y `Dirkster.AvalonDock` en RA1.Wpf. Prompt: «Configura RA1.Wpf con Microsoft.Extensions.Hosting y DI en App.xaml.cs (IApiClient, ViewModels, ventanas). MainWindow con menú superior (Configuración, Videojuegos, Chat, Salir) y un DockingManager de AvalonDock donde cada opción del menú abre un documento. Barra de estado con usuario, modo de persistencia y enrutador.»
+4. **Login.** Prompt: «Crea LoginWindow modal con LoginViewModel (CommunityToolkit.Mvvm, AsyncRelayCommand): usuario, contraseña con PasswordBox, botones Entrar y Registrarse, indicador de carga y mensaje de error. Se muestra antes de MainWindow y solo la abre si el login va bien.»
+
+**Rama `c/wpf-master-detail`**
+
+5. **Master.** Prompt: «Crea el documento MasterVideojuegos (UserControl + MasterViewModel) con DataGrid de solo lectura, cuadro de búsqueda, paginación anterior/siguiente, botones Ver, Editar y Eliminar con confirmación. Carga asíncrona con IsBusy y sin bloquear la interfaz.»
+6. **Detail.** Prompt: «Crea el documento DetailVideojuego (UserControl + DetailViewModel) con formulario para todos los campos de VideojuegoDto, validación con ObservableValidator, y botones Guardar, Cancelar y Eliminar. Al guardar envía un mensaje con WeakReferenceMessenger para que el Master se refresque.»
+
+**Rama `c/wpf-config-chat`**
+
+7. **Configuración.** Prompt: «Crea el documento Configuracion con botones Importar a memoria, Importar a MySQL y Migrar memoria → MySQL, barra de progreso indeterminada mientras dura y un resumen con ImportacionResultado. Muestra el modo y el enrutador activos con ObtenerConfiguracionAsync.»
+8. **Chat.** Prompt: «Crea el documento Chat con historial de mensajes (ItemsControl), caja de texto y botón Enviar. Cada respuesta muestra un distintivo "Reglas" o "LLM" según ConsultaResponse.Ruta. Mientras espera, un indicador de escribiendo; la interfaz no se bloquea aunque el LLM tarde.»
+
+**Rama `c/maui`**
+
+9. **Base MAUI.** Sin prompt previo: instalar `CommunityToolkit.Mvvm` en RA1.Maui. Prompt: «Configura MauiProgram.cs con DI de IApiClient (URL http://10.0.2.2:5078 en Android y http://localhost:5078 en Windows), ViewModels y páginas. AppShell con pestañas Videojuegos y Chat que solo se muestra tras el login. LoginPage con LoginViewModel; el token se guarda en SecureStorage.»
+10. **Master con carga diferida.** Prompt: «Crea MasterPage con CollectionView, SearchBar y carga diferida: páginas de 50 con RemainingItemsThreshold y RemainingItemsThresholdReachedCommand. Deslizar o mantener pulsado para eliminar. Al tocar un juego navega a DetailPage pasando el id.»
+11. **Detail.** Prompt: «Crea DetailPage con DetailViewModel ([QueryProperty] para el id) que carga el juego, permite editar y guardar, y también sirve para dar de alta uno nuevo.»
+12. **Chat.** Prompt: «Crea ChatPage con CollectionView de mensajes, Entry y botón Enviar, mostrando la ruta (Reglas o LLM) de cada respuesta.»
+13. **Android.** Prompt: «Dime cómo permitir tráfico HTTP sin cifrar hacia 10.0.2.2 solo en Debug en una app .NET MAUI para Android (network_security_config o UsesCleartextTraffic) y cómo probarla en el emulador contra la API que corre en Windows.»
 
 ## Entrega, rúbrica y checklist
 
