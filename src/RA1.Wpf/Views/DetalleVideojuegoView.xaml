@@ -1,0 +1,118 @@
+﻿<UserControl x:Class="RA1.Wpf.Views.DetalleVideojuegoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="25">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0"
+                       Grid.ColumnSpan="2"
+                       Text="Detalles del videojuego"
+                       FontSize="25"
+                       FontWeight="Bold"
+                       Margin="0,0,0,25"/>
+
+            <TextBlock Grid.Row="1" Text="ID:" VerticalAlignment="Center" Margin="0,8"/>
+            <TextBox Grid.Row="1" Grid.Column="1"
+                     Text="{Binding Id}"
+                     IsReadOnly="True"
+                     Padding="7"
+                     Margin="0,5"/>
+
+            <TextBlock Grid.Row="2" Text="Nombre:" VerticalAlignment="Center" Margin="0,8"/>
+            <TextBox Grid.Row="2" Grid.Column="1"
+                     Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}"
+                     Padding="7"
+                     Margin="0,5"/>
+
+            <TextBlock Grid.Row="3" Text="Año:" VerticalAlignment="Center" Margin="0,8"/>
+            <TextBox Grid.Row="3" Grid.Column="1"
+                     Text="{Binding Anio, UpdateSourceTrigger=PropertyChanged}"
+                     Padding="7"
+                     Margin="0,5"/>
+
+            <TextBlock Grid.Row="4" Text="Género:" VerticalAlignment="Center" Margin="0,8"/>
+            <TextBox Grid.Row="4" Grid.Column="1"
+                     Text="{Binding Genero, UpdateSourceTrigger=PropertyChanged}"
+                     Padding="7"
+                     Margin="0,5"/>
+
+            <TextBlock Grid.Row="5" Text="Editora:" VerticalAlignment="Center" Margin="0,8"/>
+            <TextBox Grid.Row="5" Grid.Column="1"
+                     Text="{Binding Editora, UpdateSourceTrigger=PropertyChanged}"
+                     Padding="7"
+                     Margin="0,5"/>
+
+            <TextBlock Grid.Row="6" Text="Ventas NA:" VerticalAlignment="Center" Margin="0,8"/>
+            <TextBox Grid.Row="6" Grid.Column="1"
+                     Text="{Binding VentasNA, UpdateSourceTrigger=PropertyChanged}"
+                     Padding="7"
+                     Margin="0,5"/>
+
+            <TextBlock Grid.Row="7" Text="Ventas EU:" VerticalAlignment="Center" Margin="0,8"/>
+            <TextBox Grid.Row="7" Grid.Column="1"
+                     Text="{Binding VentasEU, UpdateSourceTrigger=PropertyChanged}"
+                     Padding="7"
+                     Margin="0,5"/>
+
+            <TextBlock Grid.Row="8" Text="Ventas JP:" VerticalAlignment="Center" Margin="0,8"/>
+            <TextBox Grid.Row="8" Grid.Column="1"
+                     Text="{Binding VentasJP, UpdateSourceTrigger=PropertyChanged}"
+                     Padding="7"
+                     Margin="0,5"/>
+
+            <TextBlock Grid.Row="9" Text="Otras ventas:" VerticalAlignment="Center" Margin="0,8"/>
+            <TextBox Grid.Row="9" Grid.Column="1"
+                     Text="{Binding VentasOtras, UpdateSourceTrigger=PropertyChanged}"
+                     Padding="7"
+                     Margin="0,5"/>
+
+            <TextBlock Grid.Row="10" Text="Ventas globales:" VerticalAlignment="Center" Margin="0,8"/>
+            <TextBox Grid.Row="10" Grid.Column="1"
+                     Text="{Binding VentasGlobales}"
+                     IsReadOnly="True"
+                     Padding="7"
+                     Margin="0,5"/>
+
+            <StackPanel Grid.Row="11"
+                        Grid.ColumnSpan="2"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0,25,0,0">
+
+                <Button Content="Cancelar"
+                        Width="100"
+                        Height="35"
+                        Margin="5"
+                        Click="Cancelar_Click"/>
+
+                <Button Content="Guardar cambios"
+                        Width="140"
+                        Height="35"
+                        Margin="5"
+                        Background="#2563EB"
+                        Foreground="White"
+                        Click="Guardar_Click"/>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
