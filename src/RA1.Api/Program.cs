@@ -1,6 +1,7 @@
 using RA1.Api.Arranque;
 using RA1.Api.Documentacion;
 using RA1.Api.Errores;
+using RA1.Api.Seguridad;
 using RA1.Infrastructure;
 using RA1.Infrastructure.Opciones;
 using Scalar.AspNetCore;
@@ -21,7 +22,11 @@ builder.Services.AddOptions<McpOptions>()
 builder.Services.AddOptions<LlmOptions>()
     .Bind(builder.Configuration.GetSection(LlmOptions.Seccion))
     .ValidateDataAnnotations().ValidateOnStart();
-// JwtOptions se registra en la fase 3, junto con la autenticación JWT.
+builder.Services.AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection(JwtOptions.Seccion))
+    .ValidateDataAnnotations().ValidateOnStart();
+
+builder.Services.AddSingleton<TokenService>();
 
 builder.Services.AddControllers();
 builder.Services.AddPersistencia(builder.Configuration);
