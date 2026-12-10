@@ -12,9 +12,9 @@
     <DockPanel>
 
         <Menu DockPanel.Dock="Top">
-            <MenuItem Header="_Configuración"/>
+            <MenuItem Header="_Configuración" Click="Configuracion_Click"/>
             <MenuItem Header="_Videojuegos" Click="Videojuegos_Click"/>
-            <MenuItem Header="_Chat"/>
+            <MenuItem Header="_Chat" Click="Chat_Click"/>
             <MenuItem Header="_Salir" Click="Salir_Click"/>
         </Menu>
 
