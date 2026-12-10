@@ -1,6 +1,4 @@
-# Fase 0: solo MySQL para desarrollo.  Arrancar con:  docker compose up -d
-# En la fase 8 (opcional) se añade aquí el servicio "api".
-services:
+﻿services:
   mysql:
     image: mysql:8.4
     container_name: ra1-mysql
@@ -19,6 +17,28 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ra1-api
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "5080:8080"
+    environment:
+      ConnectionStrings__MySql: "Server=mysql;Port=3306;Database=ra1;User=ra1;Password=${MYSQL_PASSWORD:-ra1_dev};"
+      Jwt__Clave: "${JWT_CLAVE:-ClaveSuperSecretaDeDesarrolloDeAlMenos32Caracteres!}"
+      AdminInicial__Usuario: "${ADMIN_USUARIO:-admin}"
+      AdminInicial__Password: "${ADMIN_PASSWORD:-Admin1234!}"
+      Llm__BaseUrl: "http://host.docker.internal:1234/v1"
+      Mcp__RutaServidor: "/app/mcp/RA1.McpServer"
+      Importacion__RutaCsv: "/app/data/PS4_GamesSales.csv"
+      Persistencia__RutaXmlMemoria: "/app/data/memoria.xml"
+    volumes:
+      - ./data:/app/data
 
 volumes:
   ra1-mysql-data:
