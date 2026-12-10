@@ -26,7 +26,8 @@ builder.Services.AddOptions<JwtOptions>()
     .Bind(builder.Configuration.GetSection(JwtOptions.Seccion))
     .ValidateDataAnnotations().ValidateOnStart();
 
-builder.Services.AddSingleton<TokenService>();
+// Seguridad: generación y validación de tokens JWT.
+builder.Services.AddAutenticacionJwt();
 
 builder.Services.AddControllers();
 builder.Services.AddPersistencia(builder.Configuration);
@@ -53,6 +54,7 @@ if (app.Environment.IsDevelopment())
         .AddPreferredSecuritySchemes(EsquemaBearerTransformer.Esquema));
 }
 
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
