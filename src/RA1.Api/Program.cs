@@ -1,6 +1,7 @@
 using RA1.Api.Arranque;
 using RA1.Api.Documentacion;
 using RA1.Api.Errores;
+using RA1.Api.Mcp;
 using RA1.Api.Seguridad;
 using RA1.Infrastructure;
 using RA1.Infrastructure.Opciones;
@@ -34,6 +35,9 @@ builder.Services.AddAutenticacionJwt();
 
 builder.Services.AddControllers();
 builder.Services.AddPersistencia(builder.Configuration);
+
+// Consultas en lenguaje natural: cliente MCP y enrutadores (reglas y LLM).
+builder.Services.AddConsultasMcp();
 
 // Errores: cualquier fallo se devuelve como ProblemDetails (JSON estándar).
 builder.Services.AddProblemDetails();

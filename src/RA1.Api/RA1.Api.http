@@ -94,3 +94,25 @@ Authorization: Bearer {{login.response.body.$.token}}
 ### 12. Migrar de memoria a MySQL (solo Admin). Repetirlo duplica los juegos.
 POST {{Host}}/api/importacion/migrar
 Authorization: Bearer {{login.response.body.$.token}}
+
+### 13. Herramientas del servidor MCP
+GET {{Host}}/api/mcp/herramientas
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 14. Consulta en lenguaje natural resuelta por reglas
+POST {{Host}}/api/mcp/consulta
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "pregunta": "¿Cuantos shooters hay?"
+}
+
+### 15. Consulta en lenguaje natural resuelta por el LLM (LM Studio encendido)
+POST {{Host}}/api/mcp/consulta
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "pregunta": "¿Qué género vende más y cuál es su juego estrella?"
+}
