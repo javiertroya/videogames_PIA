@@ -1,3 +1,4 @@
+using RA1.Infrastructure;
 using RA1.Infrastructure.Opciones;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,7 @@ builder.Services.AddOptions<LlmOptions>()
 // JwtOptions se registra en la fase 3, junto con la autenticación JWT.
 
 builder.Services.AddControllers();
+builder.Services.AddPersistencia(builder.Configuration);
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
