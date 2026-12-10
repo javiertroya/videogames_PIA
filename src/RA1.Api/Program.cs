@@ -1,5 +1,10 @@
+using RA1.Api.Arranque;
+using RA1.Api.Documentacion;
+using RA1.Api.Errores;
+using RA1.Api.Seguridad;
 using RA1.Infrastructure;
 using RA1.Infrastructure.Opciones;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,19 +22,43 @@ builder.Services.AddOptions<McpOptions>()
 builder.Services.AddOptions<LlmOptions>()
     .Bind(builder.Configuration.GetSection(LlmOptions.Seccion))
     .ValidateDataAnnotations().ValidateOnStart();
-// JwtOptions se registra en la fase 3, junto con la autenticación JWT.
+builder.Services.AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection(JwtOptions.Seccion))
+    .ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddOptions<AdminInicialOptions>()
+    .Bind(builder.Configuration.GetSection(AdminInicialOptions.Seccion))
+    .ValidateDataAnnotations().ValidateOnStart();
+
+// Seguridad: generación y validación de tokens JWT.
+builder.Services.AddAutenticacionJwt();
 
 builder.Services.AddControllers();
 builder.Services.AddPersistencia(builder.Configuration);
-builder.Services.AddOpenApi();
+
+// Errores: cualquier fallo se devuelve como ProblemDetails (JSON estándar).
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ManejadorExcepciones>();
+
+// Documentación OpenAPI con el esquema Bearer; se prueba desde /scalar.
+builder.Services.AddOpenApi(opciones => opciones.AddDocumentTransformer<EsquemaBearerTransformer>());
 
 var app = builder.Build();
+
+await app.AplicarMigracionesAsync();
+await app.SembrarAdminAsync();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference(opciones => opciones
+        .WithTitle("RA1 · API de videojuegos")
+        .AddPreferredSecuritySchemes(EsquemaBearerTransformer.Esquema));
 }
 
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
