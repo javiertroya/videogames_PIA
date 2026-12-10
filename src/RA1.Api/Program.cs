@@ -1,5 +1,9 @@
+using RA1.Api.Arranque;
+using RA1.Api.Documentacion;
+using RA1.Api.Errores;
 using RA1.Infrastructure;
 using RA1.Infrastructure.Opciones;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,13 +25,27 @@ builder.Services.AddOptions<LlmOptions>()
 
 builder.Services.AddControllers();
 builder.Services.AddPersistencia(builder.Configuration);
-builder.Services.AddOpenApi();
+
+// Errores: cualquier fallo se devuelve como ProblemDetails (JSON estándar).
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ManejadorExcepciones>();
+
+// Documentación OpenAPI con el esquema Bearer; se prueba desde /scalar.
+builder.Services.AddOpenApi(opciones => opciones.AddDocumentTransformer<EsquemaBearerTransformer>());
 
 var app = builder.Build();
+
+await app.AplicarMigracionesAsync();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference(opciones => opciones
+        .WithTitle("RA1 · API de videojuegos")
+        .AddPreferredSecuritySchemes(EsquemaBearerTransformer.Esquema));
 }
 
 app.UseAuthorization();
