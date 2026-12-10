@@ -38,6 +38,7 @@ builder.Services.AddPersistencia(builder.Configuration);
 
 // Cliente MCP: un único proceso servidor para toda la API.
 builder.Services.AddSingleton<ClienteMcp>();
+builder.Services.AddSingleton<IEnrutadorConsultas, EnrutadorReglas>();
 
 // Errores: cualquier fallo se devuelve como ProblemDetails (JSON estándar).
 builder.Services.AddProblemDetails();

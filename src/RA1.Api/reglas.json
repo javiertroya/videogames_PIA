@@ -1,0 +1,200 @@
+{
+  "traducciones": {
+    "regiones": {
+      "japon": "JP",
+      "europa": "EU",
+      "norteamerica": "NA",
+      "america del norte": "NA",
+      "mundo": "Global",
+      "todo el mundo": "Global",
+      "total": "Global",
+      "resto del mundo": "Otras",
+      "otras regiones": "Otras"
+    },
+    "campos": {
+      "genero": "Genero",
+      "editora": "Editora",
+      "ano": "Anio"
+    },
+    "generos": {
+      "accion": "Action",
+      "action": "Action",
+      "accion y aventura": "Action-Adventure",
+      "action-adventure": "Action-Adventure",
+      "aventura": "Adventure",
+      "aventuras": "Adventure",
+      "adventure": "Adventure",
+      "lucha": "Fighting",
+      "pelea": "Fighting",
+      "peleas": "Fighting",
+      "fighting": "Fighting",
+      "mmo": "MMO",
+      "musica": "Music",
+      "musicales": "Music",
+      "music": "Music",
+      "fiesta": "Party",
+      "party": "Party",
+      "plataforma": "Platform",
+      "plataformas": "Platform",
+      "platform": "Platform",
+      "puzle": "Puzzle",
+      "puzles": "Puzzle",
+      "puzzle": "Puzzle",
+      "puzzles": "Puzzle",
+      "carrera": "Racing",
+      "carreras": "Racing",
+      "coches": "Racing",
+      "racing": "Racing",
+      "rol": "Role-Playing",
+      "rpg": "Role-Playing",
+      "role-playing": "Role-Playing",
+      "shooter": "Shooter",
+      "shooters": "Shooter",
+      "disparos": "Shooter",
+      "tiros": "Shooter",
+      "simulacion": "Simulation",
+      "simuladores": "Simulation",
+      "simulation": "Simulation",
+      "deporte": "Sports",
+      "deportes": "Sports",
+      "deportivos": "Sports",
+      "sports": "Sports",
+      "estrategia": "Strategy",
+      "strategy": "Strategy",
+      "novela visual": "Visual Novel",
+      "novelas visuales": "Visual Novel",
+      "visual novel": "Visual Novel"
+    }
+  },
+  "reglas": [
+    {
+      "nombre": "Más vendidos por región",
+      "patrones": [
+        "^(?:(?:cuales son|cuales fueron|dime|muestrame|dame|lista|ensename)\\s+)?(?:(?:los|las|el|la)\\s+)?(?:top|mejores)\\s+(?<n>\\d{1,2})(?:\\s+juegos)?(?:\\s+(?:mas vendidos|en ventas|de ventas))?\\s+(?:en|de)\\s+(?:el\\s+|la\\s+)?(?<region>.+)$",
+        "^(?:(?:cuales son|cuales fueron|dime|muestrame|dame|lista|ensename)\\s+)?(?:(?:los|las|el|la)\\s+)?(?<n>\\d{1,2})\\s+(?:juegos\\s+)?mas vendidos\\s+(?:en|de)\\s+(?:el\\s+|la\\s+)?(?<region>.+)$"
+      ],
+      "herramienta": "top_juegos",
+      "argumentos": {
+        "n": "{n:int}",
+        "region": "{region:regiones}"
+      }
+    },
+    {
+      "nombre": "Más vendidos",
+      "patrones": [
+        "^(?:(?:cuales son|cuales fueron|dime|muestrame|dame|lista|ensename)\\s+)?(?:(?:los|las|el|la)\\s+)?(?:top|mejores)\\s+(?<n>\\d{1,2})(?:\\s+juegos)?(?:\\s+(?:mas vendidos|en ventas|de ventas))?$",
+        "^(?:(?:cuales son|cuales fueron|dime|muestrame|dame|lista|ensename)\\s+)?(?:(?:los|las|el|la)\\s+)?(?<n>\\d{1,2})\\s+(?:juegos\\s+)?mas vendidos$"
+      ],
+      "herramienta": "top_juegos",
+      "argumentos": {
+        "n": "{n:int}"
+      }
+    },
+    {
+      "nombre": "El más vendido de una región",
+      "patrones": [
+        "^(?:cual (?:es|fue)\\s+|dime\\s+)?(?:el\\s+)?juego mas vendido\\s+(?:en|de)\\s+(?:el\\s+|la\\s+)?(?<region>.+)$"
+      ],
+      "herramienta": "top_juegos",
+      "argumentos": {
+        "n": 1,
+        "region": "{region:regiones}"
+      }
+    },
+    {
+      "nombre": "El más vendido",
+      "patrones": [
+        "^(?:cual (?:es|fue)\\s+|dime\\s+)?(?:el\\s+)?juego mas vendido$"
+      ],
+      "herramienta": "top_juegos",
+      "argumentos": {
+        "n": 1
+      }
+    },
+    {
+      "nombre": "Total de juegos",
+      "patrones": [
+        "^cuantos juegos (?:hay|tienes)(?:\\s+en total)?$"
+      ],
+      "herramienta": "contar_juegos",
+      "argumentos": {}
+    },
+    {
+      "nombre": "Juegos de un año",
+      "patrones": [
+        "^cuantos juegos (?:hay|salieron|se lanzaron|son)\\s+(?:en|de|del)\\s+(?:el\\s+)?(?:ano\\s+)?(?<anio>(?:19|20)\\d{2})$"
+      ],
+      "herramienta": "contar_juegos",
+      "argumentos": {
+        "anio": "{anio:int}"
+      }
+    },
+    {
+      "nombre": "Juegos de un género",
+      "patrones": [
+        "^cuantos (?:juegos )?(?:de |del genero )?(?<genero>.+?)\\s+hay$",
+        "^cuantos juegos hay (?:de|del genero)\\s+(?<genero>.+)$"
+      ],
+      "herramienta": "contar_juegos",
+      "argumentos": {
+        "genero": "{genero:generos}"
+      }
+    },
+    {
+      "nombre": "Juegos de una editora",
+      "patrones": [
+        "^cuantos juegos (?:tiene|ha publicado|ha sacado|publico|hay de la editora|son de)\\s+(?<editora>.+)$"
+      ],
+      "herramienta": "contar_juegos",
+      "argumentos": {
+        "editora": "{editora}"
+      }
+    },
+    {
+      "nombre": "Cantidad agrupada",
+      "patrones": [
+        "^(?:cuantos juegos (?:hay\\s+)?|(?:cantidad|numero) de juegos\\s+)por\\s+(?<campo>genero|editora|ano)s?$"
+      ],
+      "herramienta": "estadisticas_por",
+      "argumentos": {
+        "agrupar_por": "{campo:campos}",
+        "medida": "Cantidad"
+      }
+    },
+    {
+      "nombre": "Ventas agrupadas",
+      "patrones": [
+        "^(?:(?:cuales son|cuales fueron|dime|muestrame|dame|lista|ensename)\\s+)?(?:(?:los|las|el|la)\\s+)?ventas (?:totales\\s+|globales\\s+)?por\\s+(?<campo>genero|editora|ano)s?$"
+      ],
+      "herramienta": "estadisticas_por",
+      "argumentos": {
+        "agrupar_por": "{campo:campos}",
+        "medida": "Ventas"
+      }
+    },
+    {
+      "nombre": "Buscar por nombre",
+      "patrones": [
+        "^que juegos de\\s+(?<texto>.+?)\\s+hay$",
+        "^busca(?:r|me)?\\s+(?:juegos de\\s+|el juego\\s+)?(?<texto>.+)$"
+      ],
+      "herramienta": "buscar_por_nombre",
+      "argumentos": {
+        "texto": "{texto}"
+      },
+      "descartarSiEmpieza": "No hay"
+    },
+    {
+      "nombre": "Ficha de un juego",
+      "patrones": [
+        "^(?:dame\\s+|muestra\\s+|muestrame\\s+|ver\\s+)?(?:la\\s+|el\\s+)?(?:detalle|ficha|informacion|info)\\s+(?:de|del|sobre)\\s+(?:juego\\s+)?(?<nombre>.+)$",
+        "^cuanto (?:vendio|ha vendido)\\s+(?<nombre>.+?)(?:\\s+en\\s+(?:el\\s+)?(?:europa|japon|norteamerica|mundo|total|todo el mundo))?$"
+      ],
+      "herramienta": "detalle_juego",
+      "argumentos": {
+        "nombre": "{nombre}"
+      },
+      "descartarSiEmpieza": "No encuentro"
+    }
+  ]
+}

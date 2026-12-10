@@ -98,3 +98,12 @@ Authorization: Bearer {{login.response.body.$.token}}
 ### 13. Herramientas del servidor MCP
 GET {{Host}}/api/mcp/herramientas
 Authorization: Bearer {{login.response.body.$.token}}
+
+### 14. Consulta en lenguaje natural resuelta por reglas
+POST {{Host}}/api/mcp/consulta
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "pregunta": "¿Cuantos shooters hay?"
+}
