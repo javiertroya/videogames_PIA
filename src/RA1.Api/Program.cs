@@ -25,6 +25,9 @@ builder.Services.AddOptions<LlmOptions>()
 builder.Services.AddOptions<JwtOptions>()
     .Bind(builder.Configuration.GetSection(JwtOptions.Seccion))
     .ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddOptions<AdminInicialOptions>()
+    .Bind(builder.Configuration.GetSection(AdminInicialOptions.Seccion))
+    .ValidateDataAnnotations().ValidateOnStart();
 
 // Seguridad: generación y validación de tokens JWT.
 builder.Services.AddAutenticacionJwt();
@@ -42,6 +45,7 @@ builder.Services.AddOpenApi(opciones => opciones.AddDocumentTransformer<EsquemaB
 var app = builder.Build();
 
 await app.AplicarMigracionesAsync();
+await app.SembrarAdminAsync();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
