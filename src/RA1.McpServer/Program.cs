@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using RA1.Infrastructure;
 using RA1.Infrastructure.Opciones;
+using RA1.McpServer.Herramientas;
 
 // Servidor MCP (stdio). La API lo lanza como proceso hijo y le pide ejecutar herramientas
 // sobre los juegos guardados en la persistencia activa.
@@ -28,6 +29,7 @@ builder.Services.AddOptions<PersistenciaOptions>()
     .ValidateDataAnnotations().ValidateOnStart();
 
 builder.Services.AddPersistencia(builder.Configuration);
+builder.Services.AddScoped<ConsultaVideojuegos>();
 
 builder.Services
     .AddMcpServer()
