@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using RA1.Domain.Entidades;
@@ -19,6 +20,7 @@ public static class AutenticacionExtensions
     public static IServiceCollection AddAutenticacionJwt(this IServiceCollection services)
     {
         services.AddSingleton<TokenService>();
+        services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
 
