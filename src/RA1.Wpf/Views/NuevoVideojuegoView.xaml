@@ -1,0 +1,74 @@
+﻿<Window x:Class="RA1.Wpf.Views.NuevoVideojuegoView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nuevo videojuego"
+        Height="650"
+        Width="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="25">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+
+                <TextBlock Text="Añadir videojuego"
+                           FontSize="25"
+                           FontWeight="Bold"
+                           Margin="0,0,0,20"/>
+
+                <TextBlock Text="Nombre"/>
+                <TextBox x:Name="NombreTextBox"
+                         Height="32"
+                         Margin="0,5,0,12"/>
+
+                <TextBlock Text="Año"/>
+                <TextBox x:Name="AnioTextBox"
+                         Height="32"
+                         Margin="0,5,0,12"/>
+
+                <TextBlock Text="Género"/>
+                <TextBox x:Name="GeneroTextBox"
+                         Height="32"
+                         Margin="0,5,0,12"/>
+
+                <TextBlock Text="Editora"/>
+                <TextBox x:Name="EditoraTextBox"
+                         Height="32"
+                         Margin="0,5,0,12"/>
+
+                <TextBlock Text="Ventas en Norteamérica"/>
+                <TextBox x:Name="VentasNATextBox"
+                         Text="0"
+                         Height="32"
+                         Margin="0,5,0,12"/>
+
+                <TextBlock Text="Ventas en Europa"/>
+                <TextBox x:Name="VentasEUTextBox"
+                         Text="0"
+                         Height="32"
+                         Margin="0,5,0,12"/>
+
+                <TextBlock Text="Ventas en Japón"/>
+                <TextBox x:Name="VentasJPTextBox"
+                         Text="0"
+                         Height="32"
+                         Margin="0,5,0,12"/>
+
+                <TextBlock Text="Otras ventas"/>
+                <TextBox x:Name="VentasOtrasTextBox"
+                         Text="0"
+                         Height="32"
+                         Margin="0,5,0,20"/>
+
+                <Button Content="Guardar videojuego"
+                        Height="40"
+                        Click="Guardar_Click"/>
+
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Window>

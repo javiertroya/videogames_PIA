@@ -1,12 +1,40 @@
 ﻿<Window x:Class="RA1.Wpf.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:RA1.Wpf"
-        mc:Ignorable="d"
-        Title="RA1 · Videojuegos" Height="450" Width="800">
-    <Grid>
+        xmlns:avalonDock="https://github.com/Dirkster99/AvalonDock"
+        Title="RA1 · Videojuegos"
+        Height="600"
+        Width="1000"
+        MinHeight="450"
+        MinWidth="750"
+        WindowStartupLocation="CenterScreen">
 
-    </Grid>
+    <DockPanel>
+
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Configuración"/>
+            <MenuItem Header="_Videojuegos" Click="Videojuegos_Click"/>
+            <MenuItem Header="_Chat"/>
+            <MenuItem Header="_Salir" Click="Salir_Click"/>
+        </Menu>
+
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock Text="Aplicación iniciada"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock Text="RA1 · Videojuegos"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <avalonDock:DockingManager x:Name="GestorDocumentos">
+            <avalonDock:LayoutRoot>
+                <avalonDock:LayoutPanel Orientation="Horizontal">
+                    <avalonDock:LayoutDocumentPane/>
+                </avalonDock:LayoutPanel>
+            </avalonDock:LayoutRoot>
+        </avalonDock:DockingManager>
+
+    </DockPanel>
 </Window>
