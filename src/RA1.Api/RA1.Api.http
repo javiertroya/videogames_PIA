@@ -107,3 +107,12 @@ Content-Type: application/json
 {
   "pregunta": "¿Cuantos shooters hay?"
 }
+
+### 15. Consulta en lenguaje natural resuelta por el LLM (LM Studio encendido)
+POST {{Host}}/api/mcp/consulta
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "pregunta": "¿Qué género vende más y cuál es su juego estrella?"
+}

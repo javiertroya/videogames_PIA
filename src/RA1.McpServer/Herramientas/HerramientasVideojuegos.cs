@@ -35,7 +35,8 @@ public class HerramientasVideojuegos(ConsultaVideojuegos datos)
     }
 
     [McpServerTool(Name = "top_juegos", ReadOnly = true)]
-    [Description("Lista los juegos de PS4 más vendidos, en todo el mundo o en una región.")]
+    [Description("Lista los juegos de PS4 más vendidos, en todo el mundo o en una región. " +
+        "Con n=1 y un género da el juego estrella (el más vendido) de ese género.")]
     public async Task<string> TopJuegos(
         [Description("Cuántos juegos mostrar, de 1 a 20")] int n = 5,
         [Description("Región de las ventas. Valores: Global, NA (Norteamérica), EU (Europa), JP (Japón), Otras")] string region = "Global",

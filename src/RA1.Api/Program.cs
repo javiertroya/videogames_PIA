@@ -36,9 +36,8 @@ builder.Services.AddAutenticacionJwt();
 builder.Services.AddControllers();
 builder.Services.AddPersistencia(builder.Configuration);
 
-// Cliente MCP: un único proceso servidor para toda la API.
-builder.Services.AddSingleton<ClienteMcp>();
-builder.Services.AddSingleton<IEnrutadorConsultas, EnrutadorReglas>();
+// Consultas en lenguaje natural: cliente MCP y enrutadores (reglas y LLM).
+builder.Services.AddConsultasMcp();
 
 // Errores: cualquier fallo se devuelve como ProblemDetails (JSON estándar).
 builder.Services.AddProblemDetails();
