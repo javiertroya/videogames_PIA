@@ -1,7 +1,96 @@
-@RA1.Api_HostAddress = http://localhost:5078
+# Pruebas de la API. Elegir el entorno "dev" arriba a la derecha y ejecutar primero el login:
+# el resto de peticiones usan su token.
+# La contraseña del admin va en http-client.env.json.user, que no se sube a GitHub:
+#   { "dev": { "AdminPassword": "..." } }
 
-### Fase 0: la API arranca y lee la configuración
-GET {{RA1.Api_HostAddress}}/api/salud
-Accept: application/json
+### 1. La API responde (sin token)
+GET {{Host}}/api/salud
 
-###
+### 2. Login: guarda el token para las demás peticiones
+# @name login
+POST {{Host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "nombreUsuario": "{{AdminUsuario}}",
+  "password": "{{AdminPassword}}"
+}
+
+### 3. Sin token -> 401
+GET {{Host}}/api/videojuegos
+
+### 4. Configuración activa
+GET {{Host}}/api/configuracion
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 5. Listado paginado y con búsqueda
+GET {{Host}}/api/videojuegos?pagina=1&tamano=10&texto=FIFA
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 6. Alta -> 201
+# @name crear
+POST {{Host}}/api/videojuegos
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "nombre": "Juego de prueba",
+  "anio": 2018,
+  "genero": "Action",
+  "editora": "Prueba SL",
+  "ventasNA": 1.5,
+  "ventasEU": 2,
+  "ventasJP": 0.3,
+  "ventasOtras": 0.2,
+  "ventasGlobales": 4
+}
+
+### 7. Detalle del juego creado -> 200
+GET {{Host}}/api/videojuegos/{{crear.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 8. Edición del juego creado -> 204
+PUT {{Host}}/api/videojuegos/{{crear.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "id": {{crear.response.body.$.id}},
+  "nombre": "Juego de prueba editado",
+  "anio": 2018,
+  "genero": "Action",
+  "editora": "Prueba SL",
+  "ventasNA": 1.5,
+  "ventasEU": 2,
+  "ventasJP": 0.3,
+  "ventasOtras": 0.2,
+  "ventasGlobales": 4
+}
+
+### 9. Borrado del juego creado -> 204
+DELETE {{Host}}/api/videojuegos/{{crear.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 10. Alta sin nombre -> 400
+POST {{Host}}/api/videojuegos
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "nombre": "",
+  "ventasNA": 0,
+  "ventasEU": 0,
+  "ventasJP": 0,
+  "ventasOtras": 0,
+  "ventasGlobales": 0
+}
+
+### 11. Importar el CSV a memoria (solo Admin). Repetirlo duplica los juegos.
+POST {{Host}}/api/importacion?destino=Memoria
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 12. Migrar de memoria a MySQL (solo Admin). Repetirlo duplica los juegos.
+POST {{Host}}/api/importacion/migrar
+Authorization: Bearer {{login.response.body.$.token}}
