@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="RA1.Maui.Views.VideojuegosPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Videojuegos"
+    BackgroundColor="#F4F6FA">
+
+    <Grid Padding="20"
+          RowDefinitions="Auto,Auto,*,Auto,Auto"
+          RowSpacing="12">
+
+        <Label Grid.Row="0"
+               Text="Catálogo de videojuegos"
+               FontSize="26"
+               FontAttributes="Bold"
+               TextColor="#253858" />
+
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="8">
+
+            <Entry Grid.Column="0"
+                   Placeholder="Buscar videojuego..."
+                   Text="{Binding TextoBusqueda}"
+                   BackgroundColor="White"
+                   TextColor="#253858"
+                   ReturnType="Search"
+                   ReturnCommand="{Binding BuscarCommand}" />
+
+            <Button Grid.Column="1"
+                    Text="Buscar"
+                    Command="{Binding BuscarCommand}"
+                    BackgroundColor="#315EFB"
+                    TextColor="White" />
+        </Grid>
+
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding Videojuegos}"
+                        SelectionMode="Single"
+                        SelectedItem="{Binding VideojuegoSeleccionado}">
+
+            <CollectionView.EmptyView>
+                <Label Text="No hay videojuegos para mostrar."
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       TextColor="#667085" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border BackgroundColor="White"
+                            Stroke="#E1E6EF"
+                            StrokeThickness="1"
+                            Padding="12"
+                            Margin="0,3"
+                            StrokeShape="RoundRectangle 10">
+
+                        <Grid ColumnDefinitions="*,Auto"
+                              RowDefinitions="Auto,Auto">
+
+                            <Label Grid.Row="0"
+                                   Grid.Column="0"
+                                   Text="{Binding Nombre}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="#253858" />
+
+                            <Label Grid.Row="1"
+                                   Grid.Column="0"
+                                   Text="{Binding Genero}"
+                                   FontSize="13"
+                                   TextColor="#667085" />
+
+                            <Label Grid.Row="0"
+                                   Grid.RowSpan="2"
+                                   Grid.Column="1"
+                                   Text="{Binding Anio}"
+                                   VerticalOptions="Center"
+                                   TextColor="#667085" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Grid Grid.Row="3"
+              ColumnDefinitions="*,Auto,*"
+              ColumnSpacing="10">
+
+            <Button Grid.Column="0"
+                    Text="Anterior"
+                    Command="{Binding AnteriorCommand}"
+                    BackgroundColor="#E4EAFB"
+                    TextColor="#253858" />
+
+            <Label Grid.Column="1"
+                   Text="{Binding PaginaActual, StringFormat='Página {0}'}"
+                   VerticalOptions="Center"
+                   TextColor="#253858" />
+
+            <Button Grid.Column="2"
+                    Text="Siguiente"
+                    Command="{Binding SiguienteCommand}"
+                    BackgroundColor="#E4EAFB"
+                    TextColor="#253858" />
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="4" Spacing="6">
+
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="10">
+
+                <Button Grid.Column="0"
+                        Text="Ver / Editar"
+                        Clicked="VerEditar_Clicked"
+                        BackgroundColor="#315EFB"
+                        TextColor="White" />
+
+                <Button Grid.Column="1"
+                        Text="Eliminar seleccionado"
+                        Command="{Binding EliminarCommand}"
+                        BackgroundColor="#D92D20"
+                        TextColor="White" />
+            </Grid>
+
+            <Label Text="{Binding Error}"
+                   TextColor="#D92D20"
+                   FontSize="13" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#315EFB" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

@@ -3,12 +3,13 @@
     x:Class="RA1.Maui.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:RA1.Maui"
-    Title="RA1.Maui">
+    xmlns:views="clr-namespace:RA1.Maui.Views"
+    FlyoutBehavior="Disabled"
+    Title="RA1 Videojuegos">
 
     <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+        Title="Iniciar sesión"
+        Route="login"
+        ContentTemplate="{DataTemplate views:LoginPage}" />
 
 </Shell>
