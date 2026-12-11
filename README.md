@@ -55,4 +55,4 @@ Se instalan al llegar a cada fase (Visual Studio → *Administrar paquetes NuGet
 ## Entrega
 
 - Código: este repositorio.
-- Vídeos (YouTube) y transcripciones: `fco_javier_troya_ramon_codigo.txt` y `fco_javier_troya_ramon_funcionamiento.txt`.
+- Vídeos (YouTube) y transcripciones: `fco_javier_troya_ramon_codigo.txt` y `fco_javier_troya_ramon_funcionamiento.txt`. Vídeo completo : https://github.com/javiertroya/videogames_PIA.git
