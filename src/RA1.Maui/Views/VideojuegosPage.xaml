@@ -124,6 +124,11 @@
                         TextColor="White" />
             </Grid>
 
+            <Button Text="Abrir chat"
+                    Clicked="Chat_Clicked"
+                    BackgroundColor="#253858"
+                    TextColor="White" />
+
             <Label Text="{Binding Error}"
                    TextColor="#D92D20"
                    FontSize="13" />

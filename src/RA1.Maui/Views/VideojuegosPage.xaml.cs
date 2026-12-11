@@ -48,5 +48,10 @@ public partial class VideojuegosPage : ContentPage
 
         await Navigation.PushModalAsync(new NavigationPage(pagina));
     }
+
+    private async void Chat_Clicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("//chat");
+    }
 }
 

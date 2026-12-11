@@ -20,7 +20,7 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
 
-        // Configuración del cliente API
+        // Cliente API
         builder.Services.AddClientCore(options =>
         {
             options.UsarClienteSimulado = true;
@@ -30,11 +30,13 @@ public static class MauiProgram
         builder.Services.AddTransient<LoginViewModel>();
         builder.Services.AddTransient<VideojuegosViewModel>();
         builder.Services.AddTransient<DetalleVideojuegoViewModel>();
+        builder.Services.AddTransient<ChatViewModel>();
 
         // Páginas
         builder.Services.AddTransient<LoginPage>();
         builder.Services.AddTransient<VideojuegosPage>();
         builder.Services.AddTransient<DetalleVideojuegoPage>();
+        builder.Services.AddTransient<ChatPage>();
 
         // Navegación
         builder.Services.AddSingleton<AppShell>();
@@ -46,3 +48,4 @@ public static class MauiProgram
         return builder.Build();
     }
 }
+
