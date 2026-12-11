@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="RA1.Maui.Views.LoginPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Iniciar sesión"
+    BackgroundColor="#F4F6FA">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="30"
+            Spacing="18"
+            VerticalOptions="Center">
+
+            <Label
+                Text="RA1 Videojuegos"
+                FontSize="30"
+                FontAttributes="Bold"
+                TextColor="#253858"
+                HorizontalOptions="Center" />
+
+            <Label
+                Text="Accede a tu cuenta"
+                FontSize="16"
+                TextColor="#667085"
+                HorizontalOptions="Center" />
+
+            <Entry
+                Placeholder="Nombre de usuario"
+                Text="{Binding NombreUsuario}"
+                BackgroundColor="White"
+                TextColor="#253858" />
+
+            <Entry
+                Placeholder="Contraseña"
+                Text="{Binding Password}"
+                IsPassword="True"
+                BackgroundColor="White"
+                TextColor="#253858" />
+
+            <Label
+                Text="{Binding Error}"
+                TextColor="Red"
+                FontSize="13" />
+
+            <Button
+                Text="Iniciar sesión"
+                Command="{Binding EntrarCommand}"
+                BackgroundColor="#315EFB"
+                TextColor="White"
+                CornerRadius="10"
+                HeightRequest="50" />
+
+            <Button
+                Text="Crear cuenta"
+                Command="{Binding RegistrarseCommand}"
+                BackgroundColor="#E4EAFB"
+                TextColor="#253858"
+                CornerRadius="10"
+                HeightRequest="50" />
+
+            <ActivityIndicator
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}"
+                Color="#315EFB" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

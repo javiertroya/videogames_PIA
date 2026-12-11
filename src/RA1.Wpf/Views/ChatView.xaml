@@ -1,0 +1,55 @@
+﻿<UserControl x:Class="RA1.Wpf.Views.ChatView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Asistente de videojuegos"
+                   FontSize="26"
+                   FontWeight="Bold"
+                   Margin="0,0,0,15"/>
+
+        <Border Grid.Row="1"
+                BorderBrush="#D1D5DB"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12"
+                Background="#F9FAFB">
+
+            <ListBox ItemsSource="{Binding Mensajes}"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     FontSize="14"
+                     Padding="5"/>
+        </Border>
+
+        <DockPanel Grid.Row="2" Margin="0,15,0,5">
+
+            <Button Content="Enviar"
+                    Width="100"
+                    Height="38"
+                    Margin="10,0,0,0"
+                    DockPanel.Dock="Right"
+                    Command="{Binding EnviarCommand}"/>
+
+            <TextBox Text="{Binding Pregunta, UpdateSourceTrigger=PropertyChanged}"
+                     Height="38"
+                     Padding="10"
+                     VerticalContentAlignment="Center"
+                     FontSize="14"/>
+        </DockPanel>
+
+        <TextBlock Grid.Row="3"
+                   Text="{Binding Error}"
+                   Foreground="Red"
+                   TextWrapping="Wrap"
+                   Margin="0,5"/>
+
+    </Grid>
+</UserControl>

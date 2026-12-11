@@ -1,17 +1,20 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿
+using static System.Net.Mime.MediaTypeNames;
 
-namespace RA1.Maui
+namespace RA1.Maui;
+
+public partial class App : Microsoft.Maui.Controls.Application
 {
-    public partial class App : Application
-    {
-        public App()
-        {
-            InitializeComponent();
-        }
+    private readonly AppShell _appShell;
 
-        protected override Window CreateWindow(IActivationState? activationState)
-        {
-            return new Window(new AppShell());
-        }
+    public App(AppShell appShell)
+    {
+        InitializeComponent();
+        _appShell = appShell;
+    }
+
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        return new Window(_appShell);
     }
 }

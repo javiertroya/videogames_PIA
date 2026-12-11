@@ -21,43 +21,43 @@ public partial class App : Application
         _host = Host.CreateDefaultBuilder()
             .ConfigureServices((context, services) =>
             {
-                // Registrar ClientCore.
                 services.AddClientCore(options =>
                 {
                     options.UsarClienteSimulado = true;
                 });
 
-                // Registrar ventana principal.
                 services.AddSingleton<MainWindow>();
 
-                // Registrar Login.
+                // Login
                 services.AddTransient<LoginViewModel>();
                 services.AddTransient<LoginWindow>();
 
-                // Registrar ViewModels.
+                // Videojuegos
                 services.AddTransient<VideojuegosViewModel>();
                 services.AddTransient<MasterViewModel>();
-
-                // Registrar vistas.
                 services.AddTransient<VideojuegosView>();
                 services.AddTransient<MasterVideojuegos>();
+
+                // Configuración
+                services.AddTransient<ConfiguracionViewModel>();
+                services.AddTransient<ConfiguracionView>();
+
+                // Chat
+                services.AddTransient<ChatViewModel>();
+                services.AddTransient<ChatView>();
             })
             .Build();
 
         await _host.StartAsync();
 
-        // Mostrar primero el Login.
         var login = _host.Services.GetRequiredService<LoginWindow>();
         bool accesoCorrecto = login.ShowDialog() == true;
 
         if (accesoCorrecto)
         {
-            // Abrir ventana principal.
             var ventana = _host.Services.GetRequiredService<MainWindow>();
-
             MainWindow = ventana;
             ShutdownMode = ShutdownMode.OnMainWindowClose;
-
             ventana.Show();
         }
         else
