@@ -1,5 +1,6 @@
 ﻿
 using AvalonDock.Layout;
+using RA1.ClientCore;
 using RA1.Wpf.Views;
 using System.Linq;
 using System.Windows;
@@ -11,17 +12,37 @@ public partial class MainWindow : Window
     private readonly MasterVideojuegos _masterVideojuegos;
     private readonly ConfiguracionView _configuracionView;
     private readonly ChatView _chatView;
+    private readonly IApiClient _apiClient;
 
     public MainWindow(
         MasterVideojuegos masterVideojuegos,
         ConfiguracionView configuracionView,
-        ChatView chatView)
+        ChatView chatView,
+        IApiClient apiClient)
     {
         InitializeComponent();
 
         _masterVideojuegos = masterVideojuegos;
         _configuracionView = configuracionView;
         _chatView = chatView;
+        _apiClient = apiClient;
+
+        Loaded += async (_, _) => await MostrarConfiguracionAsync();
+    }
+
+    // Muestra en la barra de estado la persistencia y el enrutador activos en la API.
+    private async Task MostrarConfiguracionAsync()
+    {
+        try
+        {
+            var configuracion = await _apiClient.ObtenerConfiguracionAsync();
+            EstadoConfiguracion.Text =
+                $"Persistencia: {configuracion.ModoPersistencia} · Enrutador: {configuracion.Enrutador}";
+        }
+        catch (Exception ex)
+        {
+            EstadoConfiguracion.Text = "No se pudo leer la configuración: " + ex.Message;
+        }
     }
 
     private void Videojuegos_Click(object sender, RoutedEventArgs e)

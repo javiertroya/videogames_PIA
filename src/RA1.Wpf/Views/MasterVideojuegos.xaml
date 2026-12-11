@@ -81,6 +81,14 @@
                     HorizontalAlignment="Center"
                     Margin="0,15,0,5">
 
+            <Button Content="Nuevo"
+                    Width="100"
+                    Height="35"
+                    Margin="5"
+                    Background="#16A34A"
+                    Foreground="White"
+                    Click="Nuevo_Click"/>
+
             <Button Content="Ver"
                     Width="100"
                     Height="35"

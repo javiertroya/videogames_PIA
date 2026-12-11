@@ -3,6 +3,7 @@ using System;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using RA1.Contracts;
@@ -231,14 +232,64 @@ public class ApiClient : IApiClient
             return;
         }
 
-        string mensaje = await respuesta.Content.ReadAsStringAsync(
+        string contenido = await respuesta.Content.ReadAsStringAsync(
             cancellationToken);
 
-        if (string.IsNullOrWhiteSpace(mensaje))
+        throw new ApiException(
+            respuesta.StatusCode,
+            CrearMensajeError(respuesta.StatusCode, contenido));
+    }
+
+    private static readonly HashSet<string> TitulosGenericos =
+    [
+        "Unauthorized", "Forbidden", "Not Found", "Bad Request",
+        "Internal Server Error", "An error occurred while processing your request."
+    ];
+
+    /// <summary>
+    /// Convierte la respuesta de error de la API (ProblemDetails en JSON) en un texto
+    /// legible para mostrarlo en las pantallas.
+    /// </summary>
+    private static string CrearMensajeError(HttpStatusCode estado, string contenido)
+    {
+        try
         {
-            mensaje = respuesta.ReasonPhrase ?? "Error en la comunicación con la API.";
+            using var json = JsonDocument.Parse(contenido);
+            var raiz = json.RootElement;
+
+            // Errores de validación: se muestran todos los mensajes.
+            if (raiz.TryGetProperty("errors", out var errores) &&
+                errores.ValueKind == JsonValueKind.Object)
+            {
+                var mensajes = errores.EnumerateObject()
+                    .SelectMany(e => e.Value.EnumerateArray())
+                    .Select(m => m.GetString())
+                    .Where(m => !string.IsNullOrWhiteSpace(m));
+
+                return string.Join(" ", mensajes);
+            }
+
+            // Un título propio de la API ("Usuario o contraseña incorrectos"...); los
+            // genéricos en inglés ("Unauthorized", "Not Found"...) se traducen abajo.
+            if (raiz.TryGetProperty("title", out var titulo) &&
+                titulo.GetString() is { Length: > 0 } texto &&
+                !TitulosGenericos.Contains(texto))
+            {
+                return texto;
+            }
+        }
+        catch (JsonException)
+        {
+            // La respuesta no era JSON: se usa el mensaje genérico del código de estado.
         }
 
-        throw new ApiException(respuesta.StatusCode, mensaje);
+        return estado switch
+        {
+            HttpStatusCode.Unauthorized => "No has iniciado sesión o la sesión ha caducado.",
+            HttpStatusCode.Forbidden => "No tienes permiso para esta operación (solo administradores).",
+            HttpStatusCode.NotFound => "No se ha encontrado el registro.",
+            HttpStatusCode.InternalServerError => "Error interno en la API. Revisa la ventana de la API.",
+            _ => $"Error en la comunicación con la API ({(int)estado})."
+        };
     }
 }

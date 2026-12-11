@@ -9,6 +9,8 @@
     <PackageReference Include="CsvHelper" Version="33.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.0" />
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
+    <!-- Pomelo 9.0.0 trae MySqlConnector 2.4.0, con una vulnerabilidad corregida en 2.6.1. -->
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
     <PackageReference Include="System.Text.Encoding.CodePages" Version="11.0.1" />
   </ItemGroup>
 

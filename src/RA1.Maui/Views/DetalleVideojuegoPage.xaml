@@ -10,7 +10,7 @@
         <VerticalStackLayout Padding="20" Spacing="12">
 
             <Label
-                Text="Detalles del videojuego"
+                Text="{Binding Titulo}"
                 FontSize="26"
                 FontAttributes="Bold"
                 TextColor="#253858" />
@@ -56,7 +56,7 @@
                 Color="#315EFB" />
 
             <Button
-                Text="Guardar cambios"
+                Text="Guardar"
                 Command="{Binding GuardarCommand}"
                 BackgroundColor="#315EFB"
                 TextColor="White"

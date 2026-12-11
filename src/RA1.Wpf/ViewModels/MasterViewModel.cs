@@ -123,6 +123,30 @@ public partial class MasterViewModel : ObservableObject
         }
     }
 
+    // Dar de alta un videojuego en la API y recargar la lista.
+    public async Task<VideojuegoDto> CrearVideojuegoAsync(VideojuegoDto videojuego)
+    {
+        try
+        {
+            IsBusy = true;
+            Error = string.Empty;
+
+            var creado = await _apiClient.CrearAsync(videojuego);
+
+            await CargarAsync();
+            return creado;
+        }
+        catch (Exception ex)
+        {
+            Error = "No se pudo dar de alta el videojuego: " + ex.Message;
+            throw;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     // Actualizar un videojuego.
     public async Task ActualizarVideojuegoAsync(VideojuegoDto videojuego)
     {

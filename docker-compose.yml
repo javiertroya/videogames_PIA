@@ -31,7 +31,7 @@
     environment:
       ConnectionStrings__MySql: "Server=mysql;Port=3306;Database=ra1;User=ra1;Password=${MYSQL_PASSWORD:-ra1_dev};"
       Jwt__Clave: "${JWT_CLAVE:-ClaveSuperSecretaDeDesarrolloDeAlMenos32Caracteres!}"
-      AdminInicial__Usuario: "${ADMIN_USUARIO:-admin}"
+      AdminInicial__NombreUsuario: "${ADMIN_USUARIO:-admin}"
       AdminInicial__Password: "${ADMIN_PASSWORD:-Admin1234!}"
       Llm__BaseUrl: "http://host.docker.internal:1234/v1"
       Mcp__RutaServidor: "/app/mcp/RA1.McpServer"

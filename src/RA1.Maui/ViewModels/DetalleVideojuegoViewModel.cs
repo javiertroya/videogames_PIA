@@ -29,9 +29,25 @@ public partial class DetalleVideojuegoViewModel : ObservableObject
     [ObservableProperty] private string ventasGlobales = string.Empty;
     [ObservableProperty] private string error = string.Empty;
     [ObservableProperty] private bool isBusy;
+    [ObservableProperty] private string titulo = "Editar videojuego";
+
+    /// <summary>Id 0 = alta de un videojuego nuevo; si no, edición.</summary>
+    public bool EsNuevo => Id == 0;
+
+    /// <summary>Deja el formulario vacío para dar de alta un videojuego.</summary>
+    public void PrepararNuevo()
+    {
+        Id = 0;
+        Nombre = Anio = Genero = Editora = string.Empty;
+        VentasNA = VentasEU = VentasJP = VentasOtras = "0";
+        VentasGlobales = "0";
+        Titulo = "Nuevo videojuego";
+        Error = string.Empty;
+    }
 
     public void Cargar(VideojuegoDto videojuego)
     {
+        Titulo = "Editar videojuego";
         Id = videojuego.Id;
         Nombre = videojuego.Nombre;
         Anio = videojuego.Anio?.ToString() ?? string.Empty;
@@ -61,10 +77,10 @@ public partial class DetalleVideojuegoViewModel : ObservableObject
             return;
         }
 
-        if (!decimal.TryParse(VentasNA, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal na) ||
-            !decimal.TryParse(VentasEU, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal eu) ||
-            !decimal.TryParse(VentasJP, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal jp) ||
-            !decimal.TryParse(VentasOtras, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal otras))
+        if (!LeerVentas(VentasNA, out decimal na) ||
+            !LeerVentas(VentasEU, out decimal eu) ||
+            !LeerVentas(VentasJP, out decimal jp) ||
+            !LeerVentas(VentasOtras, out decimal otras))
         {
             Error = "Las ventas deben ser números válidos.";
             return;
@@ -79,13 +95,8 @@ public partial class DetalleVideojuegoViewModel : ObservableObject
                 ? null
                 : int.Parse(Anio);
 
-            decimal globales = decimal.TryParse(
-                VentasGlobales,
-                NumberStyles.Number,
-                CultureInfo.InvariantCulture,
-                out decimal valorGlobales)
-                    ? valorGlobales
-                    : na + eu + jp + otras;
+            // Las ventas globales son la suma de las regionales.
+            decimal globales = na + eu + jp + otras;
 
             var videojuego = new VideojuegoDto(
                 Id,
@@ -100,13 +111,19 @@ public partial class DetalleVideojuegoViewModel : ObservableObject
                 globales
             );
 
-            await _apiClient.ActualizarAsync(Id, videojuego);
+            string aviso;
+            if (EsNuevo)
+            {
+                var creado = await _apiClient.CrearAsync(videojuego);
+                aviso = $"Se ha dado de alta con el ID {creado.Id}.";
+            }
+            else
+            {
+                await _apiClient.ActualizarAsync(Id, videojuego);
+                aviso = "Los cambios se han guardado correctamente.";
+            }
 
-            await Shell.Current.DisplayAlert(
-                "Guardado",
-                "Los cambios se han guardado correctamente.",
-                "Aceptar"
-            );
+            await Shell.Current.DisplayAlert("Guardado", aviso, "Aceptar");
 
             await Shell.Current.Navigation.PopModalAsync();
         }
@@ -119,6 +136,14 @@ public partial class DetalleVideojuegoViewModel : ObservableObject
             IsBusy = false;
         }
     }
+
+    // Acepta coma o punto como separador decimal.
+    private static bool LeerVentas(string texto, out decimal valor) =>
+        decimal.TryParse(
+            texto.Trim().Replace(',', '.'),
+            NumberStyles.Number,
+            CultureInfo.InvariantCulture,
+            out valor) && valor >= 0;
 
     [RelayCommand]
     private async Task CancelarAsync()

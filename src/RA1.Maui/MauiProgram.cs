@@ -21,9 +21,16 @@ public static class MauiProgram
             });
 
         // Cliente API
+        // Cliente real contra RA1.Api. Desde el emulador de Android, el PC (donde corre la
+        // API) se alcanza en 10.0.2.2; en Windows, en localhost.
         builder.Services.AddClientCore(options =>
         {
-            options.UsarClienteSimulado = true;
+#if ANDROID
+            options.BaseUrl = "http://10.0.2.2:5078";
+#else
+            options.BaseUrl = "http://localhost:5078";
+#endif
+            options.UsarClienteSimulado = false;
         });
 
         // ViewModels

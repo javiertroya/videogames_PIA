@@ -6,6 +6,7 @@ namespace RA1.Infrastructure.Memoria;
 
 public class DataSetVideojuegoRepositorio : IVideojuegoRepositorio
 {
+    private const string Tabla = "Videojuegos";
     private readonly AlmacenDataSet _almacen;
 
     public DataSetVideojuegoRepositorio(AlmacenDataSet almacen) => _almacen = almacen;
@@ -24,88 +25,97 @@ public class DataSetVideojuegoRepositorio : IVideojuegoRepositorio
         VentasGlobales = r.Field<decimal>("VentasGlobales")
     };
 
+    private static DataRow? Buscar(DataSet ds, int id) =>
+        ds.Tables[Tabla]!.AsEnumerable().FirstOrDefault(r => r.Field<int>("Id") == id);
+
     public Task<PaginaResultado<Videojuego>> ListarAsync(int pagina, int tamano, string? texto, CancellationToken ct = default)
     {
         pagina = Math.Max(1, pagina);
         tamano = Math.Clamp(tamano, 1, 200);
 
-        IEnumerable<Videojuego> query = _almacen.TablaVideojuegos.AsEnumerable().Select(Mapear);
-
-        if (!string.IsNullOrWhiteSpace(texto))
+        // LINQ to DataSet: se filtra y se pagina con el cerrojo tomado.
+        var resultado = _almacen.Leer(ds =>
         {
-            var filtro = texto.Trim();
-            query = query.Where(v =>
-                v.Nombre.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
-                (v.Genero != null && v.Genero.Contains(filtro, StringComparison.OrdinalIgnoreCase)) ||
-                (v.Editora != null && v.Editora.Contains(filtro, StringComparison.OrdinalIgnoreCase)));
-        }
+            IEnumerable<Videojuego> query = ds.Tables[Tabla]!.AsEnumerable().Select(Mapear);
 
-        var filtrados = query.OrderBy(v => v.Id).ToList();
-        var total = filtrados.Count;
-        var elementos = filtrados.Skip((pagina - 1) * tamano).Take(tamano).ToList();
+            if (!string.IsNullOrWhiteSpace(texto))
+            {
+                var filtro = texto.Trim();
+                query = query.Where(v =>
+                    v.Nombre.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+                    (v.Genero != null && v.Genero.Contains(filtro, StringComparison.OrdinalIgnoreCase)) ||
+                    (v.Editora != null && v.Editora.Contains(filtro, StringComparison.OrdinalIgnoreCase)));
+            }
 
-        return Task.FromResult(new PaginaResultado<Videojuego>(elementos, pagina, tamano, total));
+            var filtrados = query.OrderBy(v => v.Id).ToList();
+            var elementos = filtrados.Skip((pagina - 1) * tamano).Take(tamano).ToList();
+            return new PaginaResultado<Videojuego>(elementos, pagina, tamano, filtrados.Count);
+        });
+
+        return Task.FromResult(resultado);
     }
 
     public Task<Videojuego?> ObtenerAsync(int id, CancellationToken ct = default)
     {
-        var fila = _almacen.TablaVideojuegos.AsEnumerable()
-            .FirstOrDefault(r => r.Field<int>("Id") == id);
-        return Task.FromResult(fila is null ? null : Mapear(fila));
+        var videojuego = _almacen.Leer(ds => Buscar(ds, id) is { } fila ? Mapear(fila) : null);
+        return Task.FromResult(videojuego);
     }
 
-    public async Task<Videojuego> CrearAsync(Videojuego videojuego, CancellationToken ct = default)
-    {
-        var fila = _almacen.TablaVideojuegos.NewRow();
-        RellenarFila(fila, videojuego);
-        _almacen.TablaVideojuegos.Rows.Add(fila);
-        videojuego.Id = fila.Field<int>("Id");
+    public Task<Videojuego> CrearAsync(Videojuego videojuego, CancellationToken ct = default) =>
+        _almacen.ModificarAsync(ds =>
+        {
+            var tabla = ds.Tables[Tabla]!;
+            var fila = tabla.NewRow();
+            RellenarFila(fila, videojuego);
+            tabla.Rows.Add(fila);
+            videojuego.Id = fila.Field<int>("Id");
+            return videojuego;
+        }, ct);
 
-        await _almacen.GuardarAsync(ct);
-        return videojuego;
-    }
+    public Task<bool> ActualizarAsync(Videojuego videojuego, CancellationToken ct = default) =>
+        _almacen.ModificarAsync(ds =>
+        {
+            var fila = Buscar(ds, videojuego.Id);
+            if (fila is null) return false;
 
-    public async Task<bool> ActualizarAsync(Videojuego videojuego, CancellationToken ct = default)
-    {
-        var fila = _almacen.TablaVideojuegos.AsEnumerable()
-            .FirstOrDefault(r => r.Field<int>("Id") == videojuego.Id);
-        if (fila is null) return false;
+            RellenarFila(fila, videojuego);
+            return true;
+        }, ct);
 
-        RellenarFila(fila, videojuego);
-        await _almacen.GuardarAsync(ct);
-        return true;
-    }
+    public Task<bool> EliminarAsync(int id, CancellationToken ct = default) =>
+        _almacen.ModificarAsync(ds =>
+        {
+            var fila = Buscar(ds, id);
+            if (fila is null) return false;
 
-    public async Task<bool> EliminarAsync(int id, CancellationToken ct = default)
-    {
-        var fila = _almacen.TablaVideojuegos.AsEnumerable()
-            .FirstOrDefault(r => r.Field<int>("Id") == id);
-        if (fila is null) return false;
-
-        _almacen.TablaVideojuegos.Rows.Remove(fila);
-        await _almacen.GuardarAsync(ct);
-        return true;
-    }
+            ds.Tables[Tabla]!.Rows.Remove(fila);
+            return true;
+        }, ct);
 
     public async Task<int> InsertarLoteAsync(IEnumerable<Videojuego> lote, CancellationToken ct = default)
     {
-        int contador = 0;
-        foreach (var v in lote)
+        var lista = lote.ToList();
+        if (lista.Count == 0) return 0;
+
+        return await _almacen.ModificarAsync(ds =>
         {
-            var fila = _almacen.TablaVideojuegos.NewRow();
-            RellenarFila(fila, v);
-            _almacen.TablaVideojuegos.Rows.Add(fila);
-            contador++;
-        }
-
-        if (contador > 0)
-            await _almacen.GuardarAsync(ct);
-
-        return contador;
+            var tabla = ds.Tables[Tabla]!;
+            foreach (var v in lista)
+            {
+                var fila = tabla.NewRow();
+                RellenarFila(fila, v);
+                tabla.Rows.Add(fila);
+            }
+            return lista.Count;
+        }, ct);
     }
 
-    public IQueryable<Videojuego> Consultar()
-        => _almacen.TablaVideojuegos.AsEnumerable().Select(Mapear).AsQueryable();
+    /// <summary>
+    /// Base LINQ para las herramientas MCP. Se devuelve una copia de las filas tomada con el
+    /// cerrojo, para que la consulta no lea el DataSet mientras otro lo modifica.
+    /// </summary>
+    public IQueryable<Videojuego> Consultar() =>
+        _almacen.Leer(ds => ds.Tables[Tabla]!.AsEnumerable().Select(Mapear).ToList()).AsQueryable();
 
     private static void RellenarFila(DataRow fila, Videojuego v)
     {
