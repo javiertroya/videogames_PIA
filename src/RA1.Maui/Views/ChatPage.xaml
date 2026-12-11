@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="RA1.Maui.Views.ChatPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Chat"
+    BackgroundColor="#F4F6FA">
+
+    <Grid Padding="20"
+          RowDefinitions="Auto,*,Auto,Auto"
+          RowSpacing="12">
+
+        <Label Grid.Row="0"
+               Text="Asistente de videojuegos"
+               FontSize="26"
+               FontAttributes="Bold"
+               TextColor="#253858" />
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Mensajes}">
+            <CollectionView.EmptyView>
+                <Label Text="Escribe una pregunta para comenzar."
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       TextColor="#667085" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border BackgroundColor="White"
+                            Stroke="#E1E6EF"
+                            StrokeThickness="1"
+                            Padding="12"
+                            Margin="0,4"
+                            StrokeShape="RoundRectangle 10">
+                        <Label Text="{Binding .}"
+                               TextColor="#253858"
+                               FontSize="14" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Label Grid.Row="2"
+               Text="{Binding Error}"
+               TextColor="#D92D20"
+               FontSize="13" />
+
+        <Grid Grid.Row="3"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="8">
+
+            <Entry Grid.Column="0"
+                   Placeholder="Escribe tu pregunta..."
+                   Text="{Binding Pregunta}"
+                   ReturnType="Send"
+                   ReturnCommand="{Binding EnviarCommand}"
+                   BackgroundColor="White"
+                   TextColor="#253858" />
+
+            <Button Grid.Column="1"
+                    Text="Enviar"
+                    Command="{Binding EnviarCommand}"
+                    BackgroundColor="#315EFB"
+                    TextColor="White" />
+        </Grid>
+
+        <ActivityIndicator Grid.Row="2"
+                           HorizontalOptions="End"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Color="#315EFB" />
+
+    </Grid>
+</ContentPage>

@@ -5,7 +5,10 @@ namespace RA1.Maui;
 
 public partial class AppShell : Shell
 {
-    public AppShell(LoginPage loginPage, VideojuegosPage videojuegosPage)
+    public AppShell(
+        LoginPage loginPage,
+        VideojuegosPage videojuegosPage,
+        ChatPage chatPage)
     {
         InitializeComponent();
 
@@ -25,10 +28,19 @@ public partial class AppShell : Shell
             Content = videojuegosPage
         };
 
+        var pantallaChat = new ShellContent
+        {
+            Title = "Chat",
+            Route = "chat",
+            Content = chatPage
+        };
+
         Items.Add(pantallaLogin);
         Items.Add(pantallaVideojuegos);
+        Items.Add(pantallaChat);
 
         CurrentItem = pantallaLogin;
     }
 }
+
 
