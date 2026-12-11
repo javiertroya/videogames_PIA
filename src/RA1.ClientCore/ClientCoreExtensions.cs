@@ -30,6 +30,10 @@ public static class ClientCoreExtensions
             services.AddHttpClient<IApiClient, ApiClient>(cliente =>
             {
                 cliente.BaseAddress = new Uri(opciones.BaseUrl);
+
+                // Las consultas al LLM local pueden tardar varios minutos: el límite por
+                // defecto de HttpClient (100 s) las cortaría antes que la propia API.
+                cliente.Timeout = TimeSpan.FromMinutes(5);
             })
             .AddHttpMessageHandler<AutorizacionHandler>();
         }

@@ -20,7 +20,7 @@
 
         <StatusBar DockPanel.Dock="Bottom">
             <StatusBarItem>
-                <TextBlock Text="Aplicación iniciada"/>
+                <TextBlock x:Name="EstadoConfiguracion" Text="Conectando con la API..."/>
             </StatusBarItem>
             <Separator/>
             <StatusBarItem>

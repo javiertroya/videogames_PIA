@@ -39,12 +39,22 @@ public partial class VideojuegosPage : ContentPage
             return;
         }
 
+        var videojuego = _viewModel.VideojuegoSeleccionado;
+        await AbrirDetalleAsync(vm => vm.Cargar(videojuego));
+    }
+
+    private async void Nuevo_Clicked(object sender, EventArgs e)
+    {
+        await AbrirDetalleAsync(vm => vm.PrepararNuevo());
+    }
+
+    // Abre la página de detalle (alta o edición) y recarga la lista al cerrarla.
+    private async Task AbrirDetalleAsync(Action<DetalleVideojuegoViewModel> preparar)
+    {
         var pagina = _serviceProvider.GetRequiredService<DetalleVideojuegoPage>();
+        preparar((DetalleVideojuegoViewModel)pagina.BindingContext);
 
-        var detalleViewModel =
-            (DetalleVideojuegoViewModel)pagina.BindingContext;
-
-        detalleViewModel.Cargar(_viewModel.VideojuegoSeleccionado);
+        pagina.Disappearing += async (_, _) => await _viewModel.CargarAsync();
 
         await Navigation.PushModalAsync(new NavigationPage(pagina));
     }

@@ -6,6 +6,7 @@ namespace RA1.Infrastructure.Memoria;
 
 public class DataSetUsuarioRepositorio : IUsuarioRepositorio
 {
+    private const string Tabla = "Usuarios";
     private readonly AlmacenDataSet _almacen;
 
     public DataSetUsuarioRepositorio(AlmacenDataSet almacen) => _almacen = almacen;
@@ -19,32 +20,31 @@ public class DataSetUsuarioRepositorio : IUsuarioRepositorio
         FechaAlta = r.Field<DateTime>("FechaAlta")
     };
 
+    private static DataRow? Buscar(DataSet ds, string nombreUsuario) =>
+        ds.Tables[Tabla]!.AsEnumerable().FirstOrDefault(r =>
+            string.Equals(r.Field<string>("NombreUsuario"), nombreUsuario, StringComparison.OrdinalIgnoreCase));
+
     public Task<Usuario?> ObtenerPorNombreAsync(string nombreUsuario, CancellationToken ct = default)
     {
-        var fila = _almacen.TablaUsuarios.AsEnumerable()
-            .FirstOrDefault(r => string.Equals(r.Field<string>("NombreUsuario"), nombreUsuario, StringComparison.OrdinalIgnoreCase));
-        return Task.FromResult(fila is null ? null : Mapear(fila));
+        var usuario = _almacen.Leer(ds => Buscar(ds, nombreUsuario) is { } fila ? Mapear(fila) : null);
+        return Task.FromResult(usuario);
     }
 
-    public async Task<Usuario> CrearAsync(Usuario usuario, CancellationToken ct = default)
-    {
-        var fila = _almacen.TablaUsuarios.NewRow();
-        fila["NombreUsuario"] = usuario.NombreUsuario;
-        fila["PasswordHash"] = usuario.PasswordHash;
-        fila["Rol"] = usuario.Rol;
-        fila["FechaAlta"] = usuario.FechaAlta;
+    public Task<Usuario> CrearAsync(Usuario usuario, CancellationToken ct = default) =>
+        _almacen.ModificarAsync(ds =>
+        {
+            var tabla = ds.Tables[Tabla]!;
+            var fila = tabla.NewRow();
+            fila["NombreUsuario"] = usuario.NombreUsuario;
+            fila["PasswordHash"] = usuario.PasswordHash;
+            fila["Rol"] = usuario.Rol;
+            fila["FechaAlta"] = usuario.FechaAlta;
 
-        _almacen.TablaUsuarios.Rows.Add(fila);
-        usuario.Id = fila.Field<int>("Id");
+            tabla.Rows.Add(fila);
+            usuario.Id = fila.Field<int>("Id");
+            return usuario;
+        }, ct);
 
-        await _almacen.GuardarAsync(ct);
-        return usuario;
-    }
-
-    public Task<bool> ExisteAsync(string nombreUsuario, CancellationToken ct = default)
-    {
-        bool existe = _almacen.TablaUsuarios.AsEnumerable()
-            .Any(r => string.Equals(r.Field<string>("NombreUsuario"), nombreUsuario, StringComparison.OrdinalIgnoreCase));
-        return Task.FromResult(existe);
-    }
+    public Task<bool> ExisteAsync(string nombreUsuario, CancellationToken ct = default) =>
+        Task.FromResult(_almacen.Leer(ds => Buscar(ds, nombreUsuario) is not null));
 }

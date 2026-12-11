@@ -17,7 +17,8 @@ var config = new ConfigurationBuilder()
 var services = new ServiceCollection();
 services.AddClientCore(opciones =>
 {
-    opciones.BaseUrl = config["Api:BaseUrl"] ?? "http://localhost:5080";
+    // 5078 es la API arrancada desde Visual Studio. Con Docker: variable Api__BaseUrl=http://localhost:5080
+    opciones.BaseUrl = config["Api:BaseUrl"] ?? "http://localhost:5078";
     opciones.UsarClienteSimulado = bool.TryParse(config["Api:UsarClienteSimulado"], out var sim) && sim;
 });
 

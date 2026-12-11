@@ -4,20 +4,102 @@ using RA1.Infrastructure.Opciones;
 
 namespace RA1.Infrastructure.Memoria;
 
+/// <summary>
+/// DataSet en memoria (modo desconectado) que se guarda en un fichero XML.
+/// Es un singleton compartido por todas las peticiones: un DataSet no admite accesos
+/// simultáneos, así que toda lectura y escritura pasa por un cerrojo.
+/// </summary>
 public class AlmacenDataSet
 {
     private readonly string _rutaXml;
-    private readonly SemaphoreSlim _semaforo = new(1, 1);
 
-    public DataSet Datos { get; private set; }
-    public DataTable TablaVideojuegos => Datos.Tables["Videojuegos"]!;
-    public DataTable TablaUsuarios => Datos.Tables["Usuarios"]!;
+    // Cerrojo para leer o modificar el DataSet en memoria.
+    private readonly object _cerrojo = new();
+
+    // Las escrituras (modificar + guardar en el XML) van de una en una.
+    private readonly SemaphoreSlim _semaforoEscritura = new(1, 1);
+
+    private DataSet _datos;
 
     public AlmacenDataSet(IOptions<PersistenciaOptions> opciones)
     {
         _rutaXml = opciones.Value.RutaXmlMemoria;
-        Datos = CrearEsquema();
-        CargarSincrono();
+        _datos = CrearEsquema();
+        CargarDesdeXml();
+    }
+
+    /// <summary>Ejecuta una consulta sobre el DataSet con el cerrojo tomado.</summary>
+    public T Leer<T>(Func<DataSet, T> consulta)
+    {
+        lock (_cerrojo)
+        {
+            return consulta(_datos);
+        }
+    }
+
+    /// <summary>
+    /// Aplica un cambio al DataSet y guarda el XML. Se guarda una copia tomada dentro del
+    /// cerrojo, para que las lecturas no esperen mientras se escribe el fichero.
+    /// </summary>
+    public async Task<T> ModificarAsync<T>(Func<DataSet, T> cambio, CancellationToken ct = default)
+    {
+        await _semaforoEscritura.WaitAsync(ct);
+        try
+        {
+            T resultado;
+            DataSet copia;
+            lock (_cerrojo)
+            {
+                resultado = cambio(_datos);
+                copia = _datos.Copy();
+            }
+
+            await GuardarAsync(copia, ct);
+            return resultado;
+        }
+        finally
+        {
+            _semaforoEscritura.Release();
+        }
+    }
+
+    /// <summary>Vuelve a leer el XML (lo usa el servidor MCP, que es otro proceso).</summary>
+    public async Task RecargarAsync(CancellationToken ct = default)
+    {
+        await _semaforoEscritura.WaitAsync(ct);
+        try
+        {
+            CargarDesdeXml();
+        }
+        finally
+        {
+            _semaforoEscritura.Release();
+        }
+    }
+
+    private void CargarDesdeXml()
+    {
+        if (!File.Exists(_rutaXml)) return;
+
+        var nuevoDs = CrearEsquema();
+        nuevoDs.ReadXml(_rutaXml, XmlReadMode.IgnoreSchema);
+
+        lock (_cerrojo)
+        {
+            _datos = nuevoDs;
+        }
+    }
+
+    private async Task GuardarAsync(DataSet copia, CancellationToken ct)
+    {
+        var directorio = Path.GetDirectoryName(_rutaXml);
+        if (!string.IsNullOrEmpty(directorio))
+            Directory.CreateDirectory(directorio);
+
+        // Se escribe en un temporal y se renombra: quien lea el XML nunca ve un fichero a medias.
+        var temporal = $"{_rutaXml}.tmp";
+        await Task.Run(() => copia.WriteXml(temporal, XmlWriteMode.WriteSchema), ct);
+        File.Move(temporal, _rutaXml, overwrite: true);
     }
 
     private static DataSet CrearEsquema()
@@ -56,46 +138,5 @@ public class AlmacenDataSet
         ds.Tables.Add(tVideojuegos);
         ds.Tables.Add(tUsuarios);
         return ds;
-    }
-
-    private void CargarSincrono()
-    {
-        if (!File.Exists(_rutaXml)) return;
-
-        var nuevoDs = CrearEsquema();
-        nuevoDs.ReadXml(_rutaXml, XmlReadMode.IgnoreSchema);
-        Datos = nuevoDs;
-    }
-
-    public async Task RecargarAsync(CancellationToken ct = default)
-    {
-        await _semaforo.WaitAsync(ct);
-        try
-        {
-            CargarSincrono();
-        }
-        finally
-        {
-            _semaforo.Release();
-        }
-    }
-
-    public async Task GuardarAsync(CancellationToken ct = default)
-    {
-        await _semaforo.WaitAsync(ct);
-        try
-        {
-            var directorio = Path.GetDirectoryName(_rutaXml);
-            if (!string.IsNullOrEmpty(directorio))
-                Directory.CreateDirectory(directorio);
-
-            var temporal = $"{_rutaXml}.tmp";
-            await Task.Run(() => Datos.WriteXml(temporal, XmlWriteMode.WriteSchema), ct);
-            File.Move(temporal, _rutaXml, overwrite: true);
-        }
-        finally
-        {
-            _semaforo.Release();
-        }
     }
 }

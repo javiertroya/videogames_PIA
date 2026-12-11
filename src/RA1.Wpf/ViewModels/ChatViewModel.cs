@@ -46,7 +46,8 @@ public partial class ChatViewModel : ObservableObject
             ConsultaResponse respuesta =
                 await _apiClient.ConsultarAsync(texto);
 
-            Mensajes.Add("Asistente: " + respuesta.Respuesta);
+            // La ruta indica qué enrutador respondió: Reglas o LLM.
+            Mensajes.Add($"Asistente [{respuesta.Ruta}]: {respuesta.Respuesta}");
         }
         catch (Exception ex)
         {

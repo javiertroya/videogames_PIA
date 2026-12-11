@@ -22,6 +22,37 @@ public partial class MasterVideojuegos : UserControl
         };
     }
 
+    // Dar de alta un videojuego nuevo (Detail en modo alta).
+    private async void Nuevo_Click(object sender, RoutedEventArgs e)
+    {
+        var ventana = new NuevoVideojuegoView
+        {
+            Owner = Window.GetWindow(this)
+        };
+
+        if (ventana.ShowDialog() != true || ventana.VideojuegoCreado is null)
+            return;
+
+        try
+        {
+            var creado = await _viewModel.CrearVideojuegoAsync(ventana.VideojuegoCreado);
+
+            MessageBox.Show(
+                $"Se ha dado de alta «{creado.Nombre}» con el ID {creado.Id}.",
+                "Alta",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                "No se pudo dar de alta el videojuego: " + ex.Message,
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+    }
+
     // Mostrar información del videojuego seleccionado.
     private void Ver_Click(object sender, RoutedEventArgs e)
     {

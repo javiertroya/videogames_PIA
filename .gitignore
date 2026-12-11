@@ -484,4 +484,5 @@ $RECYCLE.BIN/
 # Proyecto RA1
 data/memoria.xml
 data/memoria.tmp.xml
+data/memoria.xml.tmp
 .env

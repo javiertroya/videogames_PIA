@@ -21,9 +21,12 @@ public partial class App : Application
         _host = Host.CreateDefaultBuilder()
             .ConfigureServices((context, services) =>
             {
+                // Cliente real contra RA1.Api (perfil http de Visual Studio).
+                // El cliente simulado solo se usó para maquetar las pantallas sin API.
                 services.AddClientCore(options =>
                 {
-                    options.UsarClienteSimulado = true;
+                    options.BaseUrl = "http://localhost:5078";
+                    options.UsarClienteSimulado = false;
                 });
 
                 services.AddSingleton<MainWindow>();
