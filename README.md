@@ -55,4 +55,5 @@ Se instalan al llegar a cada fase (Visual Studio → *Administrar paquetes NuGet
 ## Entrega
 
 - Código: este repositorio.
-- Vídeos (YouTube) y transcripciones: `fco_javier_troya_ramon_codigo.txt` y `fco_javier_troya_ramon_funcionamiento.txt`.
+- Vídeo de código: [ver en YouTube](https://www.youtube.com/watch?v=054SxAtlLKw). Transcripción: [`docs/fco_javier_troya_ramon_codigo.txt`](docs/fco_javier_troya_ramon_codigo.txt).
+- Vídeo de funcionamiento y su transcripción (`fco_javier_troya_ramon_funcionamiento.txt`): pendientes.
