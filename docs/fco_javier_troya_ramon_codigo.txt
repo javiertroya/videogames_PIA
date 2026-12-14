@@ -1,0 +1,47 @@
+Transcripción del vídeo de código · Proyecto final RA1
+Vídeo: https://www.youtube.com/watch?v=054SxAtlLKw
+Autores: Javier Morales, Eduardo Ortiz y Javier Troya
+
+Hola, somos Javier Morales, Eduardo Ortiz y Javier Troya. Este es nuestro proyecto de Po. Gestionamos las ventas de 1034 juegos de Play 4 del dataset de Kagame Sales. La solución tiene nueve proyectos en punto net 10: el dominio, los contratos compartidos, la infraestructura con las dos persistencias, la BREDEST, el servidor MCP, una librería común para los clientes y los tres clientes WPF, Mawi y el de consola. Los clientes nunca tocan la base de datos. Todo pasa por la API con un token JWT. Ahora vamos a seguir con
+
+Hola, soy Javier Morales y esta es mi parte. La configuración está centralizada en en el AP setting JS. eh la cadena de conexión, el modo de persistencia y el rutador. Eh, cada cada sección tiene su clase options con variaciones, así que si alguien escribe mal el modo, eh, la aplicación falla arrancada y no es mitad de una petición. Para cumplir el principio abierto cerrado, la API y el servidor MCP solo conocen la interfaz videojuego repositorio. Y tenemos dos implementaciones registradas como servicios con clave que son mayor SQL y memoria. Eh, también tenemos un tercer registro que entrega la que diga persistencia modul y añadir otra persistencia sería crear una clase y registrarla sin tocar controladores ni herramientas. La persistencia relacional es entity framework codef sobre mysql. El app deb define las tablas con el fluent y la migración inicial las creo. La API la aplica sola al arrancar. Eh, las consultas son link to entities con asn tracking en la lectura y todo sincrono. La persistencia en memoria trabaja en modo desconectado con un dataset que se guarda en XML con el create XML y se carga con el read XML. Las consultas son link to dataset. Como el dataset es único para todas las las peticiones, lo protegemos con un cer rojo y el XML se escribe en un temporal y se renombra para que nadie lea un fichero media.
+
+La importación lee el CSV de Kigle con CSV Help. El fichero viene en codificación Mc Roman con fin de línea antiguo, eh años n barra y con espacio duro y lo limpiamos todo al leerlo. Se inserta por lote y los juegos que ya existen se descartan, así que importar dos veces no duplica. Y también se puede igrar en memoria a a MySQL. Para el despliegue, el Docker File compila la API y el servidor MCP en la misma imagen y el Docker Compose levanta MySQL y la API que espera a que MySQL esté listo. Para las consultas en lenguaje natural usamos el CDK oficial de Model Context Protocol. El servidor MCP es un proyecto aparte que se comunica por estudio, por eso todos sus logs van a la salida. En aquí tenemos cinco cinco herramientas que utilizamos que son contar juegos, los más vendidos, estadísticas por género, editora o año. Buscar por nombre,
+
+buscar por nombre y ver la ficha de un juego. Cada una tiene una descripción español, que es lo que lee el modelo para elegirla y todas consultan con LinkQu sobre la misma interfaz de repositorio. Así que funcionan igual en memoria que en MySQL. El cliente MCP. El cliente MCP eh lo tenemos aquí. Vive dentro de la API. Arranca el servidor como proceso hijo de la primera vez que se necesita, mantiene la sesión abierta y lo reinicias y se cae. El enrutador lo tenemos en app settings,
+
+que el de reglas compara la pregunta minúscula y con las expresiones regulares de reglas J son. Y si alguna coincide, llama la herramienta sin usar la guía. Las reglas están en un JS para poder ampliarla sin sin recompilar el enrutad que las tenemos aquí.
+
+El recompilador, el enrutador, el LM envía la pregunta a un modelo local de LM Studio con las herramientas MCP Server, que lo hacemos aquí y redacta la respuesta. El modelo, el modelo decide cuál es usar y se ejecutan por MCP. Lo tenemos aquí. Aquí tenemos el switch que elige, ¿dónde estaba el switch? Que elige la enrotación. Es el modelo es el que impide el enunciado, probable abrir las reglas. Si ninguno coincide, pasa el LM. Aquí, por ejemplo, vamos ver eh con WPF, con el chat le hecho una pregunta de las que está de las reglas y nos responde solo las reglas y luego otra que es con el LM y nos responde con el LM. En la parte gráfica tenemos el el program CS del console Apple. Eh, aquí tenemos el menú en el que está el login con laña oculta, registro, importar, migrar, completo, la configuración y el chat. Eh, usa el mismo API client que los otros clientes y si la API devuelve un error, lo muestra sin cerrar el programa.
+
+Los tres clientes corpen la librería cliente. API Client es un HTTP clientado con un método por endpoint
+
+y autorización handler añade el token a cada petición.
+
+Si la API responde con error, API client convierte el Problem Details en un mensaje legible en español.
+
+El cliente WPF usa MVVM con community tool. Tool kit. Primero se abre la ventana de login y solo si el token llega bien se abre a la ventana principal que es una interfaz MDI con Avalon Doc.
+
+Cada un cada opción del menú abre un documento dentro de la ventana. Se pueden tener varios abiertos. La barra de estado muestra la persistencia y el anotador activos. La vista master muestra los juegos de en un datagrid con búsqueda y paginación y permite dar de alta, editar y eliminar una confirmación. La pantalla de configuración importa el CSV a memoria o a MySQL y migra de memoria a MySQL y el chat muestran en cada respuesta si la si la resolvieron la regla o el LLM. Aquí tenemos el el appun XAMLCs.
+
+Tenemos el Windows Chalm con lo del el Docking Manager.
+
+Después pasamos a a Master View Model. CS
+
+donde tenemos el observable property y el real command y la paginación
+
+y actualizar los juegos, eliminar juegos y ir a la página siguiente.
+
+Luego tenemos
+
+Master videojuegos Chalm CS.
+
+en donde tenemos lo de los botones de nuevo, editar y configuración vio editar eliminar los botones y en configuración view model CS tenemos lo de eh importar y y mirar.
+
+El cliente Mawi usa con pestañas para navegar, login, videojuegos y chat. La misma página de detalles sirve para dar de alta y para editar. En el emulador de Android, la API del PC se alcanza en 10.0.2.2 y en modo de bug permitimos HTTP sin cifrar. Aquí tenemos el Chan. CS para las para las pestañas y aquí el Mawe Program CS con el 10.0.2.2 de Android. Por último tenemos el el detalle videojuegos view model CS
+
+CS en el que tenemos guardar a Sync. con alta crear a Syn y edición con actualizar a Sync.
+
+Todo el proyecto es asíncrono de punta a punta con asc y a Wait desde los clientes hasta entity framework. La lectura del CSV y las llamadas al ll. Ninguna llamada usa punto result ni weight. En las interfaces los comandos son asíncronos y muestran un indicador de carga. Así así que la ventana la ventana no se congela aunque el LLM tarde varios segundos os estén importando 1000 juegos. Y en la API las acciones acceden a datos, las acciones que acceden a datos reciben un cancel cancelation token. Con esto hemos recorrido los cinco bloques APICON JWT, dos persistencias con Link con L NQ y principio abierto cerrado, MCP con reglas y Llm, los tres clientes y la programación asíncrona. Gracias. Y aquí tenemos el moder con el assing task
+
+y el progress bar en el chat.
